@@ -19,6 +19,7 @@ const LIMITES = { turnos: 1, pacientes: 1, ingresos: 1, egresos: 1 }
 const LIMITE_POR_PAC = { consultas: 1, estudios: 1 }
 let creadosEnDemo = { turnos: 0, pacientes: 0, ingresos: 0, egresos: 0 }
 let creadosPorPaciente = { consultas: {}, estudios: {} } // { [pacienteId]: cantidad }
+let historialDemo = {} // { [consultaId]: ediciones (más reciente primero) }
 
 // Dispara un evento global para que DemoApp muestre un modal al usuario con el mensaje.
 // Sin esto, los formularios rechazados devuelven 403 en silencio y el usuario piensa
@@ -445,13 +446,32 @@ export async function demoApiFetch(path, opts = {}) {
   if (method === 'PUT' && /^\/consultas\/\d+$/.test(pathname)) {
     const id = Number(pathname.split('/')[2])
     const c = store.consultas.find(x => x.id === id)
-    if (c) Object.assign(c, body)
+    if (c) {
+      // Igual que el back: guarda el valor anterior de los campos clínicos que cambiaron.
+      const campos = ['fecha', 'motivo', 'descripcion', 'monto', 'tipoPago']
+        .filter(k => k in body && String(c[k] ?? '') !== String(body[k] ?? ''))
+        .map(k => ({ campo: k, antes: c[k] != null ? String(c[k]) : null, despues: body[k] != null ? String(body[k]) : null }))
+      Object.assign(c, body)
+      if (campos.length > 0) {
+        const fecha = new Date().toISOString()
+        historialDemo[id] = [{ id: nextId++, fecha, autor: 'Demo', campos }, ...(historialDemo[id] || [])]
+        c.cantidadEdiciones = historialDemo[id].length
+        c.ultimaEdicion = fecha
+      }
+    }
     return jsonRes(c ?? {})
   }
-  if (method === 'DELETE' && /^\/consultas\/\d+$/.test(pathname)) {
+  if (method === 'POST' && /^\/consultas\/\d+\/anular$/.test(pathname)) {
     const id = Number(pathname.split('/')[2])
-    store.consultas = store.consultas.filter(c => c.id !== id)
-    return emptyRes()
+    const c = store.consultas.find(x => x.id === id)
+    if (!c) return jsonRes({ error: 'No encontrada' }, 404)
+    Object.assign(c, { anulada: true, anuladaEn: new Date().toISOString(), motivoAnulacion: body?.motivo, estadoIngreso: null })
+    store.ingresos = store.ingresos.filter(i => i.consultaId !== id)
+    return jsonRes(c)
+  }
+  if (method === 'GET' && /^\/consultas\/\d+\/historial$/.test(pathname)) {
+    const id = Number(pathname.split('/')[2])
+    return jsonRes({ ediciones: historialDemo[id] || [], archivosQuitados: [] })
   }
 
   // ── ESTUDIOS ─────────────────────────────────────────────────────
@@ -538,6 +558,7 @@ function camelKey(kebab) { return kebab.replace(/-([a-z])/g, (_, c) => c.toUpper
 /** Reset del store (para el botón "Reiniciar datos" del banner). */
 export function resetDemo() {
   store = crearSeed()
+  historialDemo = {}
   estudioImagenBase64Cache = null
   nextId = 10000
   creadosEnDemo = { turnos: 0, pacientes: 0, ingresos: 0, egresos: 0 }

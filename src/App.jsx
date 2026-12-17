@@ -3996,12 +3996,15 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
   const isMobile = useIsMobile()
   const [hov, setHov] = useState(false)
   const { openConfirm, dialog } = useConfirm()
+  const { openAlert, dialog: alertDialog } = useAlert()
 
   async function handleEliminar(e) {
     e.stopPropagation()
     if (!await openConfirm(`¿Eliminar a ${p.apellido}, ${p.nombre}?`)) return
     const res = await apiFetch(`/pacientes/${p.id}`, { method: 'DELETE' })
-    if (res && res.ok) onEliminar()
+    if (res && res.ok) { onEliminar(); return }
+    const err = await res?.json().catch(() => null)
+    openAlert(err?.error || 'No se pudo eliminar el paciente.', { title: 'No se puede eliminar' })
   }
 
   const inicial = (s) => (s ?? '').trim().charAt(0).toUpperCase()
@@ -4095,6 +4098,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
       )}
     </div>
     {dialog}
+    {alertDialog}
     </>
   )
 }
@@ -4103,12 +4107,15 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
   const [hov,  setHov]  = useState(false)
   const [hovT, setHovT] = useState(false)
   const { openConfirm, dialog } = useConfirm()
+  const { openAlert, dialog: alertDialog } = useAlert()
 
   async function handleEliminar(e) {
     e.stopPropagation()
     if (!await openConfirm(`¿Eliminar a ${p.apellido}, ${p.nombre}?`)) return
     const res = await apiFetch(`/pacientes/${p.id}`, { method: 'DELETE' })
-    if (res && res.ok) onEliminar()
+    if (res && res.ok) { onEliminar(); return }
+    const err = await res?.json().catch(() => null)
+    openAlert(err?.error || 'No se pudo eliminar el paciente.', { title: 'No se puede eliminar' })
   }
 
   if (compact) {
@@ -4141,6 +4148,7 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
       </button>
     </div>
     {dialog}
+    {alertDialog}
     </>
   )
 }
@@ -4243,7 +4251,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
           <style>{`div[data-tabs-mobile]::-webkit-scrollbar { display: none; }`}</style>
           <div data-tabs-mobile style={{ display: 'flex' }}>
             {[
-              { key: 'historia',    label: 'Historia', count: !cargandoCO ? consultas.length : null },
+              { key: 'historia',    label: 'Historia', count: !cargandoCO ? consultas.filter(c => !c.anulada).length : null },
               esOdontologo && { key: 'odontograma', label: 'Odontograma' },
               { key: 'estudios',    label: 'Estudios', count: !cargandoAnal ? estudiosList.length : null },
             ].filter(Boolean).map(({ key, label, count }) => (
@@ -4447,7 +4455,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
             {/* tabs */}
             <div style={{ display: 'flex', borderBottom: `1px solid ${T.gray1}`, flexShrink: 0, padding: '0 24px' }}>
               {[
-                { key: 'historia',    label: 'Historia clínica', count: !cargandoCO ? consultas.length : null },
+                { key: 'historia',    label: 'Historia clínica', count: !cargandoCO ? consultas.filter(c => !c.anulada).length : null },
                 usuario?.especialidadNombre?.toLowerCase().includes('odontolog') && { key: 'odontograma', label: 'Odontograma', count: null },
                 { key: 'estudios',    label: 'Estudios',         count: !cargandoAnal ? estudiosList.length : null },
               ].filter(Boolean).map(({ key, label, count }) => (
@@ -4704,15 +4712,29 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
   }, [paciente, modoEdicion])
 
   async function handleEliminarArchivoExist(archivoId) {
-    await apiFetch(`/consultas/${consulta.id}/archivos/${archivoId}`, { method: 'DELETE' })
+    if (!await openConfirm('¿Quitar este adjunto de la consulta? Queda registrado en el historial de cambios.', { confirmLabel: 'Quitar' })) return
+    const res = await apiFetch(`/consultas/${consulta.id}/archivos/${archivoId}`, { method: 'DELETE' })
+    if (!res?.ok) {
+      const err = await res?.json().catch(() => null)
+      openAlert(err?.error || 'No se pudo quitar el adjunto.', { title: 'No se pudo quitar' })
+      return
+    }
     setArchivosExist(prev => prev.filter(a => a.id !== archivoId))
   }
 
-  async function handleEliminar() {
-    if (!await openConfirm('¿Eliminar esta consulta? Esta acción no se puede deshacer.')) return
-    setGuardando(true)
-    await apiFetch(`/consultas/${consulta.id}`, { method: 'DELETE' })
+  // Las consultas no se borran (historia clínica inalterable): se anulan con un motivo.
+  const [anulando, setAnulando] = useState(false)
+
+  /** Devuelve un mensaje de error (lo muestra el diálogo) o null si anuló bien. */
+  async function handleAnular(motivo) {
+    const res = await apiFetch(`/consultas/${consulta.id}/anular`, { method: 'POST', body: JSON.stringify({ motivo }) })
+    if (!res?.ok) {
+      const err = await res?.json().catch(() => null)
+      return err?.error || 'No se pudo anular la consulta.'
+    }
+    setAnulando(false)
     onVolver()
+    return null
   }
 
   // ID de la consulta "actual": en edición arranca con el de la prop, en nueva
@@ -4849,9 +4871,9 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {modoEdicion && (
-            <button type="button" onClick={handleEliminar} disabled={guardando}
+            <button type="button" onClick={() => setAnulando(true)} disabled={guardando}
               style={{ background: 'transparent', border: 'none', color: T.gray3, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', padding: '0.8rem 1rem', fontFamily: T.font }}>
-              Eliminar
+              Anular
             </button>
           )}
           {!modoEdicion && !isMobile && (
@@ -5185,6 +5207,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
 
       {dialog}
       {alertDialog}
+      {anulando && <AnularConsultaDialog onConfirmar={handleAnular} onCancelar={() => setAnulando(false)} />}
     </div>
   )
 }
@@ -5193,6 +5216,8 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
 
 function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarConsulta }) {
   const [orden, setOrden] = useState('reciente')
+  // Las anuladas se ocultan por defecto; si hay alguna aparece "Ver anuladas (N)".
+  const [verAnuladas, setVerAnuladas] = useState(false)
 
   if (cargando) return (
     <div style={{ padding: '20px 0', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
@@ -5212,7 +5237,10 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
     return new Date(c.dateCreated || 0)
   }
 
-  const sorted = [...consultas].sort((a, b) =>
+  const cantAnuladas = consultas.filter(c => c.anulada).length
+  const visibles = verAnuladas ? consultas : consultas.filter(c => !c.anulada)
+
+  const sorted = [...visibles].sort((a, b) =>
     orden === 'reciente' ? getFechaSort(b) - getFechaSort(a) : getFechaSort(a) - getFechaSort(b)
   )
 
@@ -5230,7 +5258,15 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
     <div>
       {/* Toolbar ordenar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Ordenar por</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Ordenar por</div>
+          {cantAnuladas > 0 && (
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: T.gray4, fontFamily: T.font, cursor: 'pointer' }}>
+              <input type="checkbox" checked={verAnuladas} onChange={e => setVerAnuladas(e.target.checked)} />
+              Ver anuladas ({cantAnuladas})
+            </label>
+          )}
+        </div>
         <div style={{ display: 'flex', border: `1px solid ${T.gray1}`, borderRadius: 100, overflow: 'hidden' }}>
           {['reciente', 'antiguo'].map(op => (
             <div key={op} onClick={() => setOrden(op)}
@@ -5241,6 +5277,12 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
           ))}
         </div>
       </div>
+
+      {sorted.length === 0 && (
+        <div style={{ padding: '8px 0', fontSize: 13, color: T.gray5, fontFamily: T.font }}>
+          No hay consultas activas. Tildá "Ver anuladas" para ver las anuladas.
+        </div>
+      )}
 
       {/* Timeline */}
       <div style={{ position: 'relative', paddingLeft: 28 }}>
@@ -5267,8 +5309,14 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
 function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
   const [open, setOpen]   = useState(false)
   const [hov, setHov]     = useState(false)
+  const [verHistorial, setVerHistorial] = useState(false)
+  // Hover propio de la etiqueta "Editada": mientras el mouse está sobre ella se resalta sola y la
+  // tarjeta deja de resaltarse, así queda claro que el click abre el historial (no la tarjeta).
+  const [hovEditada, setHovEditada] = useState(false)
+  const hovCard = hov && !hovEditada
 
-  const pendiente = c.estadoIngreso === 'PENDIENTE'
+  const anulada   = !!c.anulada
+  const pendiente = !anulada && c.estadoIngreso === 'PENDIENTE'
   const tipoLabel = c.tipoPago === 'OBRA_SOCIAL' && c.obraSocialNombre
     ? c.obraSocialNombre
     : fmtTipo ? fmtTipo(c.tipoPago) : null
@@ -5310,20 +5358,20 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
     <div style={{ position: 'relative', marginBottom: 12 }}>
       {/* Nodo de la línea de tiempo */}
       <div style={{ position: 'absolute', left: -25, top: 22, width: 11, height: 11, borderRadius: '50%',
-        background: pendiente ? '#d97742' : T.black, border: `3px solid ${T.white}`,
+        background: anulada ? T.gray6 : pendiente ? '#d97742' : T.black, border: `3px solid ${T.white}`,
         boxShadow: `0 0 0 1px ${T.gray1}`, zIndex: 1 }} />
 
       <div
         onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-        style={{ border: `1px solid ${hov ? T.black : T.gray1}`,
-          borderLeft: `${pendiente ? '4px' : '1px'} solid ${pendiente ? '#d97742' : hov ? T.black : T.gray1}`,
-          borderRadius: 14, overflow: 'hidden', background: T.white, transition: 'border-color 0.15s, box-shadow 0.15s',
-          boxShadow: hov ? '0 4px 16px rgba(17,17,17,.05)' : '0 1px 3px rgba(0,0,0,.04)' }}
+        style={{ border: `1px solid ${hovCard ? T.black : T.gray1}`,
+          borderLeft: `${pendiente ? '4px' : '1px'} solid ${pendiente ? '#d97742' : hovCard ? T.black : T.gray1}`,
+          borderRadius: 14, overflow: 'hidden', background: anulada ? T.gray2 : T.white, opacity: anulada ? 0.7 : 1, transition: 'border-color 0.15s, box-shadow 0.15s',
+          boxShadow: hovCard ? '0 4px 16px rgba(17,17,17,.05)' : '0 1px 3px rgba(0,0,0,.04)' }}
       >
         {/* Cabecera — click abre/cierra detalle */}
         <div onClick={() => setOpen(o => !o)} style={{ padding: '14px 18px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, cursor: 'pointer' }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, lineHeight: 1.35, fontFamily: T.font, color: T.black }}>{titulo}</div>
+            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, lineHeight: 1.35, fontFamily: T.font, color: anulada ? T.gray4 : T.black, textDecoration: anulada ? 'line-through' : 'none' }}>{titulo}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {c.consultorioNombre && (
                 <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{c.consultorioNombre}</span>
@@ -5332,13 +5380,24 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                 <span style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 500, color: T.gray4 }}>{c.fecha || fmtFecha(c.dateCreated)}</span>
                 <span style={{ fontSize: 11, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
               </span>
+              {c.cantidadEdiciones > 0 && (
+                <span onClick={e => { e.stopPropagation(); setHovEditada(false); setVerHistorial(true) }} title="Ver historial de cambios"
+                  onMouseEnter={() => setHovEditada(true)} onMouseLeave={() => setHovEditada(false)}
+                  style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 100, cursor: 'pointer',
+                    color: hovEditada ? T.white : T.gray4, background: hovEditada ? T.black : T.gray2,
+                    border: `1px solid ${hovEditada ? T.black : T.gray1}`, transition: 'all 0.15s' }}>
+                  Editada · {fmtFecha(c.ultimaEdicion)} ›
+                </span>
+              )}
             </div>
           </div>
           <div style={{ textAlign: 'right', flexShrink: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, fontFamily: T.font, color: T.black }}>
+            <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 6, fontFamily: T.font, color: anulada ? T.gray5 : T.black, textDecoration: anulada ? 'line-through' : 'none' }}>
               {c.monto != null ? fmtMonto(c.monto) : '—'}
             </div>
-            {pendiente
+            {anulada
+              ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.white, background: T.gray4, padding: '3px 8px', borderRadius: 100 }}>Anulada</span>
+              : pendiente
               ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#d97742', background: '#fff8f0', padding: '3px 8px', borderRadius: 100 }}>Cobro pendiente</span>
               : tipoLabel
                 ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, background: T.gray2, padding: '3px 8px', borderRadius: 100 }}>{tipoLabel}</span>
@@ -5351,6 +5410,11 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
         {/* Detalle expandible */}
         {open && (
           <div style={{ borderTop: `1px solid ${T.gray7}`, padding: '14px 18px' }}>
+            {anulada && (
+              <div style={{ marginBottom: 12, padding: '10px 12px', borderRadius: 8, background: T.white, border: `1px solid ${T.gray1}`, fontFamily: T.font, fontSize: 13, color: T.gray3, lineHeight: 1.5 }}>
+                <strong style={{ color: T.black }}>Anulada el {fmtFechaHora(c.anuladaEn)}.</strong> Motivo: {c.motivoAnulacion}
+              </div>
+            )}
             {detalle
               ? <div style={{ fontSize: 14, color: T.gray4, lineHeight: 1.65, fontFamily: T.font }}>{detalle}</div>
               : <div style={{ fontSize: 13, color: T.gray5, fontStyle: 'italic', fontFamily: T.font }}>Sin descripción adicional</div>
@@ -5367,17 +5431,161 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                 ))}
               </div>
             )}
-            <div style={{ marginTop: 12, textAlign: 'right' }}>
-              <button onClick={e => { e.stopPropagation(); onEditar() }}
-                style={{ fontSize: 11, fontWeight: 600, padding: '5px 14px', border: `1px solid ${T.gray1}`,
-                  borderRadius: 100, background: T.white, cursor: 'pointer', fontFamily: T.font, color: T.gray3 }}>
-                Editar
-              </button>
-            </div>
+            {!anulada && (
+              <div style={{ marginTop: 12, textAlign: 'right' }}>
+                <button onClick={e => { e.stopPropagation(); onEditar() }}
+                  style={{ fontSize: 11, fontWeight: 600, padding: '5px 14px', border: `1px solid ${T.gray1}`,
+                    borderRadius: 100, background: T.white, cursor: 'pointer', fontFamily: T.font, color: T.gray3 }}>
+                  Editar
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
+      {verHistorial && <HistorialCambiosPanel consulta={c} apiFetch={apiFetch} onCerrar={() => setVerHistorial(false)} />}
     </div>
+  )
+}
+
+/* ─── Historia clínica inalterable: anulación + historial de cambios ─────
+ * Las consultas no se borran (Ley 26.529): se anulan con un motivo y quedan visibles en gris.
+ * Cada edición guarda en el back los valores anteriores de los campos que cambiaron; acá se
+ * muestran como "antes → después".
+ */
+
+const CAMPO_HISTORIAL_LABEL = {
+  fecha: 'Fecha', motivo: 'Motivo', descripcion: 'Descripción', monto: 'Monto',
+  tipoPago: 'Tipo de pago', consultorio: 'Consultorio', obraSocial: 'Obra social',
+}
+
+function fmtValorHistorial(campo, v) {
+  if (v == null || v === '') return null
+  if (campo === 'fecha' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    const [y, m, d] = v.split('-')
+    return `${d}/${m}/${y}`
+  }
+  if (campo === 'monto' && !isNaN(Number(v))) {
+    return `$${Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  }
+  if (campo === 'tipoPago') return TIPO_PAGO[v] ?? v
+  return v
+}
+
+/** Diálogo para anular una consulta: motivo obligatorio. onConfirmar devuelve un mensaje de error o null. */
+function AnularConsultaDialog({ onConfirmar, onCancelar }) {
+  const [motivo, setMotivo]   = useState('')
+  const [enviando, setEnviando] = useState(false)
+  const [error, setError]     = useState(null)
+
+  async function confirmar() {
+    if (!motivo.trim()) { setError('Indicá el motivo de la anulación.'); return }
+    setEnviando(true); setError(null)
+    const err = await onConfirmar(motivo.trim())
+    setEnviando(false)
+    if (err) setError(err)
+  }
+
+  return (
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+      onClick={onCancelar}>
+      <div style={{ background: T.white, border: `1px solid ${T.gray1}`, padding: '28px 32px', maxWidth: 420, width: '90%', display: 'flex', flexDirection: 'column', gap: 14, borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
+        onClick={e => e.stopPropagation()}>
+        <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 600, color: T.black }}>Anular consulta</span>
+        <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray3, lineHeight: 1.5 }}>
+          La consulta no se borra: queda en la historia clínica marcada como anulada, con el motivo que indiques.
+          Su ingreso deja de contar en finanzas. Esta acción no se puede deshacer.
+        </span>
+        <textarea autoFocus value={motivo} onChange={e => setMotivo(e.target.value)} maxLength={500} rows={3}
+          placeholder="Motivo (ej. cargada por error en otro paciente)"
+          style={{ fontFamily: T.font, fontSize: 14, padding: '10px 12px', border: `1px solid ${error ? '#c00' : T.gray1}`, borderRadius: 8, resize: 'vertical', outline: 'none', color: T.black }} />
+        {error && <span style={{ fontFamily: T.font, fontSize: 12, color: '#c00' }}>{error}</span>}
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <Btn variant="outline" onClick={onCancelar}>Cancelar</Btn>
+          <Btn variant="destructive" onClick={confirmar} disabled={enviando}>{enviando ? 'Anulando…' : 'Anular consulta'}</Btn>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Panel con el historial de cambios de una consulta (ediciones + adjuntos quitados). */
+function HistorialCambiosPanel({ consulta, apiFetch, onCerrar }) {
+  const [data, setData]   = useState(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    let cancelado = false
+    ;(async () => {
+      const res = await apiFetch(`/consultas/${consulta.id}/historial`)
+      if (cancelado) return
+      if (!res?.ok) { setError(true); return }
+      setData(await res.json())
+    })()
+    return () => { cancelado = true }
+  }, [consulta.id, apiFetch])
+
+  async function handleDescargar(archivo) {
+    const res = await apiFetch(`/consultas/${consulta.id}/archivos/${archivo.id}`)
+    if (!res?.ok) return
+    const url = URL.createObjectURL(await res.blob())
+    const link = document.createElement('a')
+    link.href = url; link.download = archivo.nombre; link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const vacio = <span style={{ fontStyle: 'italic', color: T.gray5 }}>(vacío)</span>
+  const label = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5 }
+
+  return (
+    <SidePanel open onClose={onCerrar} title="Historial de cambios">
+      <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 18, fontFamily: T.font }}>
+        <span style={{ fontSize: 13, color: T.gray3, lineHeight: 1.5 }}>
+          Registro de las modificaciones de esta consulta. El historial no se puede editar ni borrar.
+        </span>
+        {error && <span style={{ fontSize: 13, color: '#c00' }}>No se pudo cargar el historial.</span>}
+        {!data && !error && <span style={{ ...label }}>Cargando…</span>}
+
+        {data?.ediciones.map(ed => (
+          <div key={ed.id} style={{ border: `1px solid ${T.gray1}`, borderRadius: 12, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: T.black }}>Editada el {fmtFechaHora(ed.fecha)}</span>
+              {ed.autor && <span style={{ fontSize: 12, color: T.gray5 }}>{ed.autor}</span>}
+            </div>
+            {ed.campos.map(cm => (
+              <div key={cm.campo} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <span style={label}>{CAMPO_HISTORIAL_LABEL[cm.campo] ?? cm.campo}</span>
+                <div style={{ fontSize: 13, lineHeight: 1.5, color: T.gray4, textDecoration: 'line-through', whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                  {fmtValorHistorial(cm.campo, cm.antes) ?? vacio}
+                </div>
+                <div style={{ fontSize: 13, lineHeight: 1.5, color: T.black, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+                  → {fmtValorHistorial(cm.campo, cm.despues) ?? vacio}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+
+        {data?.archivosQuitados.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <span style={label}>Adjuntos quitados</span>
+            {data.archivosQuitados.map(a => (
+              <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontSize: 13 }}>
+                <button onClick={() => handleDescargar(a)}
+                  style={{ border: 'none', background: 'none', padding: 0, cursor: 'pointer', color: T.gray3, fontFamily: T.font, fontSize: 13, textDecoration: 'underline', textAlign: 'left' }}>
+                  📎 {a.nombre}
+                </button>
+                <span style={{ fontSize: 12, color: T.gray5, flexShrink: 0 }}>quitado el {fmtFechaHora(a.quitadoEn)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {data && data.ediciones.length === 0 && data.archivosQuitados.length === 0 && (
+          <span style={{ fontSize: 13, color: T.gray5 }}>Esta consulta no tiene cambios registrados.</span>
+        )}
+      </div>
+    </SidePanel>
   )
 }
 
