@@ -424,6 +424,10 @@ export async function demoApiFetch(path, opts = {}) {
     return emptyRes()
   }
 
+  if (method === 'GET' && /^\/pacientes\/\d+\/historia-clinica\/pdf$/.test(pathname)) {
+    return jsonRes({ error: 'La descarga de la historia clínica en PDF no está disponible en la demo.' }, 403)
+  }
+
   // ── CONSULTAS ────────────────────────────────────────────────────
   if (method === 'GET' && pathname.startsWith('/consultas/paciente/')) {
     const pacId = Number(pathname.split('/')[3])

@@ -5,6 +5,14 @@ import { GoogleLogin } from '@react-oauth/google'
 
 /* ─── constants ─────────────────────────────────────────────── */
 
+function IcoDescarga({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ display: 'block', flexShrink: 0 }}>
+      <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
+    </svg>
+  )
+}
+
 function IcoPunto() {
   return <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><circle cx="7.5" cy="7.5" r="2" fill="currentColor" stroke="none" /><line x1="7.5" y1="1" x2="7.5" y2="5" /><line x1="7.5" y1="10" x2="7.5" y2="14" /><line x1="1" y1="7.5" x2="5" y2="7.5" /><line x1="10" y1="7.5" x2="14" y2="7.5" /></svg>
 }
@@ -1238,7 +1246,7 @@ function AlertDialog({ message, title, buttonLabel = 'Entendido', onClose }) {
       <div style={{ background: T.white, border: `1px solid ${T.gray1}`, padding: '28px 32px', maxWidth: 380, width: '90%', display: 'flex', flexDirection: 'column', gap: 16, borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
         onClick={e => e.stopPropagation()}>
         {title && <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 600, color: T.black, letterSpacing: '-0.01em' }}>{title}</span>}
-        <span style={{ fontFamily: T.font, fontSize: 14, color: T.black, lineHeight: 1.5 }}>{message}</span>
+        <span style={{ fontFamily: T.font, fontSize: 14, color: T.black, lineHeight: 1.5, whiteSpace: 'pre-line' }}>{message}</span>
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <Btn onClick={onClose}>{buttonLabel}</Btn>
         </div>
@@ -4167,6 +4175,44 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
   const [consultas,       setConsultas]       = useState([])
   const [cargandoCO,      setCargandoCO]      = useState(true)
   const { openConfirm, dialog }               = useConfirm()
+  const { openAlert, dialog: alertDialog }    = useAlert()
+  const [descargandoHC,   setDescargandoHC]   = useState(false)
+
+  // Historia clínica completa en PDF (copia para el paciente, Ley 26.529). La genera el back.
+  async function handleDescargarHC() {
+    setDescargandoHC(true)
+    try {
+      const res = await apiFetch(`/pacientes/${id}/historia-clinica/pdf`)
+      if (!res?.ok) {
+        const err = await res?.json().catch(() => null)
+        openAlert(err?.error || 'No se pudo generar la historia clínica.', { title: 'No se pudo descargar' })
+        return
+      }
+      const slug = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+      const url = URL.createObjectURL(await res.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `historia-clinica-${slug(paciente?.apellido)}-${slug(paciente?.nombre)}.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+    } finally {
+      setDescargandoHC(false)
+    }
+  }
+
+  // Botón compacto "⬇ Historia clínica": arriba a la derecha del nombre (desktop) y en el panel de
+  // datos (mobile). No va en el pie de la ficha: en la columna angosta se encimaba con "Editar".
+  const btnHistoriaClinica = (
+    <button type="button" onClick={handleDescargarHC} disabled={descargandoHC} title="Descargar la historia clínica completa en PDF"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '7px 12px', borderRadius: 100,
+        border: `1px solid ${T.gray1}`, background: T.white, color: T.black, cursor: descargandoHC ? 'default' : 'pointer',
+        fontFamily: T.font, fontSize: 12, fontWeight: 600, opacity: descargandoHC ? 0.6 : 1, whiteSpace: 'nowrap' }}
+      onMouseEnter={e => { if (!descargandoHC) e.currentTarget.style.borderColor = T.black }}
+      onMouseLeave={e => { e.currentTarget.style.borderColor = T.gray1 }}>
+      <IcoDescarga size={14} />
+      {descargandoHC ? 'Generando…' : 'Historia clínica'}
+    </button>
+  )
   const [estudiosList,    setEstudiosList]    = useState([])
   const [cargandoAnal,    setCargandoAnal]    = useState(true)
   const [tab,             setTab]             = useState('historia')
@@ -4298,7 +4344,10 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
         </div>
 
         <SidePanel open={datosOpen} onClose={() => setDatosOpen(false)} title="Datos del paciente" width={480}
-          footer={<Btn variant="outline" onClick={() => { setDatosOpen(false); onEditarPaciente?.() }}>Editar paciente</Btn>}
+          footer={<>
+            {btnHistoriaClinica}
+            <Btn variant="outline" onClick={() => { setDatosOpen(false); onEditarPaciente?.() }}>Editar paciente</Btn>
+          </>}
         >
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, padding: 16 }}>
@@ -4333,6 +4382,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
         </SidePanel>
 
         {dialog}
+        {alertDialog}
 
         {!datosOpen && (
           <FabAcciones acciones={[
@@ -4369,7 +4419,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
                 {p.nombre?.[0]}{p.apellido?.[0]}
               </span>
             </div>
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {p.apellido}, {p.nombre}
               </div>
@@ -4379,6 +4429,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
                 {p.ocupacion && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray5, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.ocupacion}</span>}
               </div>
             </div>
+            {btnHistoriaClinica}
           </div>
 
           {/* clinical summary */}
@@ -4810,12 +4861,21 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
       setIdActual(id)
     }
 
-    // Subir archivos nuevos
+    // Subir archivos nuevos. La consulta ya quedó guardada: si algún archivo se rechaza (tipo no
+    // permitido, contenido inválido) se avisa cuál y por qué, sin perder el resto.
+    const rechazados = []
     for (const f of archivos) {
       const fd = new FormData(); fd.append('archivo', f)
-      await apiFetch(`/consultas/${id}/archivos`, { method: 'POST', body: fd })
+      const resArch = await apiFetch(`/consultas/${id}/archivos`, { method: 'POST', body: fd })
+      if (!resArch?.ok) {
+        const err = await resArch?.json().catch(() => null)
+        rechazados.push(`${f.name}: ${err?.error || 'no se pudo subir'}`)
+      }
     }
     setArchivos([])
+    if (rechazados.length > 0) {
+      await openAlert(`La consulta se guardó, pero estos adjuntos no se subieron:\n\n${rechazados.join('\n')}`, { title: 'Adjuntos no subidos' })
+    }
     return id
   }
 
@@ -6351,7 +6411,10 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
     try { res = await apiFetch('/estudios', { method: 'POST', body: fd }) }
     catch (e) { setSubiendo(false); setErrSubida('No se pudo conectar con el servidor'); return }
     if (!res) { setSubiendo(false); setErrSubida('Tu sesión expiró. Iniciá sesión nuevamente.'); return }
-    if (!res.ok) { setSubiendo(false); setErrSubida(`Error al subir la imagen (${res.status})`); return }
+    if (!res.ok) {
+      const err = await res.json().catch(() => null)
+      setSubiendo(false); setErrSubida(err?.error || `Error al subir la imagen (${res.status})`); return
+    }
     const data = await res.json()
     setEstudioId(data.id); setNombre(file.name)
     setImagen(URL.createObjectURL(file))
