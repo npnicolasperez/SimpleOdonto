@@ -428,6 +428,10 @@ export async function demoApiFetch(path, opts = {}) {
     return jsonRes({ error: 'La descarga de la historia clínica en PDF no está disponible en la demo.' }, 403)
   }
 
+  if (method === 'GET' && /^\/pacientes\/\d+\/accesos$/.test(pathname)) {
+    return jsonRes([])
+  }
+
   // ── MI CUENTA ────────────────────────────────────────────────────
   if (method === 'GET' && pathname === '/cuenta') {
     return jsonRes({ nombre: 'Demo', apellido: 'HolaDoc', email: 'demo@holadocapp.com', especialidad: 'Odontología', plan: 'ANUAL',

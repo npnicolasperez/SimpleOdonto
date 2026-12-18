@@ -4400,6 +4400,15 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
 
   // Botón compacto "⬇ Historia clínica": arriba a la derecha del nombre (desktop) y en el panel de
   // datos (mobile). No va en el pie de la ficha: en la columna angosta se encimaba con "Editar".
+  // Registro de accesos: link discreto en el pie de la ficha (como "Editada" en las consultas).
+  const [verAccesos, setVerAccesos] = useState(false)
+  const linkAccesos = (
+    <button type="button" onClick={() => setVerAccesos(true)}
+      style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit', letterSpacing: 'inherit', textTransform: 'inherit', color: T.gray4, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+      Registro de accesos
+    </button>
+  )
+
   const btnHistoriaClinica = (
     <button type="button" onClick={handleDescargarHC} disabled={descargandoHC} title="Descargar la historia clínica completa en PDF"
       style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0, padding: '7px 12px', borderRadius: 100,
@@ -4574,13 +4583,14 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               </div>
             </div>
             <span style={{ fontSize: 10, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.1em', color: T.gray5, textAlign: 'center' }}>
-              Reg. {fmtFecha(p.dateCreated)}
+              Reg. {fmtFecha(p.dateCreated)} · {linkAccesos}
             </span>
           </div>
         </SidePanel>
 
         {dialog}
         {alertDialog}
+        {verAccesos && <RegistroAccesosPanel pacienteId={id} apiFetch={apiFetch} onCerrar={() => setVerAccesos(false)} />}
 
         {!datosOpen && (
           <FabAcciones acciones={[
@@ -4689,7 +4699,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
           {/* footer */}
           <div style={{ padding: '12px 20px', borderTop: `1px solid ${T.gray1}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
             <span style={{ fontSize: 10, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.1em', color: T.gray5 }}>
-              Reg. {fmtFecha(p.dateCreated)}
+              Reg. {fmtFecha(p.dateCreated)} · {linkAccesos}
             </span>
             <Btn variant="outline" size="sm" onClick={() => onEditarPaciente?.()}>Editar paciente</Btn>
           </div>
@@ -4755,6 +4765,8 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
       </div>
 
       {dialog}
+      {alertDialog}
+      {verAccesos && <RegistroAccesosPanel pacienteId={id} apiFetch={apiFetch} onCerrar={() => setVerAccesos(false)} />}
     </div>
   )
 }
@@ -5703,6 +5715,65 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
       </div>
       {verHistorial && <HistorialCambiosPanel consulta={c} apiFetch={apiFetch} onCerrar={() => setVerHistorial(false)} />}
     </div>
+  )
+}
+
+/* ─── Registro de accesos a la historia clínica ─────────────────────────
+ * Quién vio o descargó la historia clínica del paciente y cuándo (lo graba el back, no se puede
+ * modificar ni borrar). Las vistas repetidas dentro de 30 minutos se registran una sola vez.
+ */
+const ACCION_ACCESO_LABEL = {
+  VER_HISTORIA:      'Abrió la historia clínica',
+  VER_ESTUDIO:       'Abrió un estudio',
+  DESCARGAR_ADJUNTO: 'Descargó un adjunto',
+  DESCARGAR_PDF:     'Descargó la historia clínica (PDF)',
+  EXPORTAR_TODAS:    'Exportó todas las historias clínicas',
+  ACCESO_ADMIN:      'Acceso de administración',
+}
+
+function RegistroAccesosPanel({ pacienteId, apiFetch, onCerrar }) {
+  const [accesos, setAccesos] = useState(null)
+  const [error, setError]     = useState(false)
+
+  useEffect(() => {
+    let cancelado = false
+    ;(async () => {
+      const res = await apiFetch(`/pacientes/${pacienteId}/accesos`)
+      if (cancelado) return
+      if (!res?.ok) { setError(true); return }
+      setAccesos(await res.json())
+    })()
+    return () => { cancelado = true }
+  }, [pacienteId, apiFetch])
+
+  return (
+    <SidePanel open onClose={onCerrar} title="Registro de accesos" width={480}>
+      <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 14, fontFamily: T.font }}>
+        <span style={{ fontSize: 13, color: T.gray3, lineHeight: 1.5 }}>
+          Quién abrió o descargó la historia clínica de este paciente y cuándo. Este registro no se puede modificar ni borrar.
+        </span>
+        {error && <span style={{ fontSize: 13, color: '#c00' }}>No se pudo cargar el registro.</span>}
+        {!accesos && !error && <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5 }}>Cargando…</span>}
+        {accesos?.length === 0 && <span style={{ fontSize: 13, color: T.gray5 }}>Todavía no hay accesos registrados.</span>}
+        {accesos?.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {accesos.map((a, i) => (
+              <div key={i} style={{ padding: '10px 0', borderBottom: `1px solid ${T.gray2}`, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: a.accion === 'ACCESO_ADMIN' ? '#b45309' : T.black }}>
+                    {ACCION_ACCESO_LABEL[a.accion] ?? a.accion}
+                  </span>
+                  <span style={{ fontFamily: T.mono, fontSize: 11, color: T.gray5, flexShrink: 0 }}>{fmtFechaHora(a.fecha)}</span>
+                </div>
+                <span style={{ fontSize: 12, color: T.gray4 }}>
+                  {a.autor}{a.detalle ? ` · ${a.detalle}` : ''}{a.ip ? ` · IP ${a.ip}` : ''}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </SidePanel>
   )
 }
 
