@@ -428,6 +428,15 @@ export async function demoApiFetch(path, opts = {}) {
     return jsonRes({ error: 'La descarga de la historia clínica en PDF no está disponible en la demo.' }, 403)
   }
 
+  // ── MI CUENTA ────────────────────────────────────────────────────
+  if (method === 'GET' && pathname === '/cuenta') {
+    return jsonRes({ nombre: 'Demo', apellido: 'HolaDoc', email: 'demo@holadocapp.com', especialidad: 'Odontología', plan: 'ANUAL',
+      cantidadPacientes: store.pacientes.length, ultimaExportacionHcEn: null, bajaSolicitadaEn: null, motivoBaja: null })
+  }
+  if (pathname === '/cuenta/historias-clinicas.zip' || pathname === '/cuenta/solicitar-baja') {
+    return jsonRes({ error: 'Esta opción no está disponible en la demo.' }, 403)
+  }
+
   // ── CONSULTAS ────────────────────────────────────────────────────
   if (method === 'GET' && pathname.startsWith('/consultas/paciente/')) {
     const pacId = Number(pathname.split('/')[3])

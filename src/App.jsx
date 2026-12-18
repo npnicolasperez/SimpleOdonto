@@ -3102,6 +3102,204 @@ const AJUSTES_TABS = [
   { key: 'consultorios',   label: 'Consultorios',     endpoint: '/consultorios',   panelTitulo: 'Nuevo consultorio',   panelTituloEditar: 'Editar consultorio',   addLabel: '+ Agregar consultorio',   msgVacio: 'No hay consultorios registrados',   msgConfirmar: '¿Eliminar este consultorio?',  placeholder: 'Ej: Casa Central, Sucursal Norte…',    searchPlaceholder: 'Buscar consultorio…' },
 ]
 
+const TAB_MI_CUENTA = { key: 'cuenta', label: 'Mi cuenta' }
+
+/** Descarga el ZIP con todas las historias clínicas. Devuelve { ok, nombre } o { ok: false, error }. */
+async function descargarTodasHistoriasClinicas(apiFetch) {
+  const res = await apiFetch('/cuenta/historias-clinicas.zip')
+  if (!res?.ok) {
+    const err = await res?.json().catch(() => null)
+    return { ok: false, error: err?.error || 'No se pudieron descargar las historias clínicas.' }
+  }
+  const nombre = `historias-clinicas-${new Date().toISOString().slice(0, 10)}.zip`
+  const url = URL.createObjectURL(await res.blob())
+  const link = document.createElement('a')
+  link.href = url; link.download = nombre; link.click()
+  URL.revokeObjectURL(url)
+  return { ok: true, nombre }
+}
+
+/**
+ * Configuración → Mi cuenta: datos de la cuenta, descarga de todas las historias clínicas y
+ * solicitud de baja. La baja NO es automática: se registra el pedido, se avisa al admin y la
+ * cuenta sigue activa hasta que se procese a mano.
+ */
+function VistaMiCuenta({ apiFetch }) {
+  const isMobile = useIsMobile()
+  const [cuenta, setCuenta]           = useState(null)
+  const [error, setError]             = useState(null)
+  const [descargando, setDescargando] = useState(false)
+  const [msgDescarga, setMsgDescarga] = useState(null)
+  const [bajaAbierta, setBajaAbierta] = useState(false)
+
+  const cargar = useCallback(async () => {
+    const res = await apiFetch('/cuenta')
+    if (!res?.ok) { setError('No se pudieron cargar los datos de la cuenta.'); return }
+    setCuenta(await res.json())
+  }, [apiFetch])
+  useEffect(() => { cargar() }, [cargar])
+
+  async function handleDescargar() {
+    setDescargando(true); setMsgDescarga(null)
+    const r = await descargarTodasHistoriasClinicas(apiFetch)
+    setDescargando(false)
+    setMsgDescarga(r.ok ? { ok: true, texto: `Descargado: ${r.nombre}` } : { ok: false, texto: r.error })
+    if (r.ok) cargar()
+  }
+
+  const card  = { background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 12, padding: isMobile ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 10 }
+  const label = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray5 }
+  const texto = { fontFamily: T.font, fontSize: 14, color: T.gray4, lineHeight: 1.55 }
+  const PLANES = { MENSUAL: 'Plan mensual', ANUAL: 'Plan anual' }
+
+  if (error) return <div style={{ padding: 32 }}><ErrorMsg>{error}</ErrorMsg></div>
+  if (!cuenta) return <Cargando />
+
+  return (
+    <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? 16 : '24px 32px 40px' }}>
+      <div style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+        <div style={card}>
+          <span style={label}>Mi cuenta</span>
+          <div style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black }}>{cuenta.nombre} {cuenta.apellido}</div>
+          <div style={texto}>
+            {cuenta.email}
+            {cuenta.especialidad && <> · {cuenta.especialidad}</>}
+            {cuenta.plan && <> · {PLANES[cuenta.plan] ?? cuenta.plan}</>}
+          </div>
+        </div>
+
+        <div style={card}>
+          <span style={label}>Historias clínicas</span>
+          <div style={{ display: 'flex', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: 14, flexDirection: isMobile ? 'column' : 'row' }}>
+            <div style={texto}>
+              Descargá las historias clínicas de tus {cuenta.cantidadPacientes} pacientes: un PDF por paciente, en un archivo ZIP.
+              {cuenta.ultimaExportacionHcEn && <><br /><span style={{ fontSize: 12, color: T.gray5 }}>Última descarga: {fmtFechaHora(cuenta.ultimaExportacionHcEn)}</span></>}
+            </div>
+            <BtnDescargarTodas onClick={handleDescargar} descargando={descargando} />
+          </div>
+          {descargando && <div style={{ ...texto, fontSize: 12 }}>Generando el archivo… con muchos pacientes puede tardar hasta un minuto.</div>}
+          {msgDescarga && <div style={{ fontFamily: T.font, fontSize: 13, color: msgDescarga.ok ? '#15803d' : '#c00' }}>{msgDescarga.ok ? '✓ ' : ''}{msgDescarga.texto}</div>}
+        </div>
+
+        <div style={{ ...card, borderColor: cuenta.bajaSolicitadaEn ? '#f5c27a' : T.gray1 }}>
+          <span style={label}>Baja de la cuenta</span>
+          {cuenta.bajaSolicitadaEn ? (
+            <div style={texto}>
+              <strong style={{ color: T.black }}>Solicitaste la baja el {fmtFechaHora(cuenta.bajaSolicitadaEn)}.</strong>{' '}
+              Te vamos a contactar para confirmarla. Mientras tanto tu cuenta sigue activa.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: isMobile ? 'stretch' : 'center', justifyContent: 'space-between', gap: 14, flexDirection: isMobile ? 'column' : 'row' }}>
+              <div style={texto}>Si dejás de usar HolaDoc podés pedir la baja de tu cuenta.</div>
+              <Btn variant="outline" onClick={() => setBajaAbierta(true)}>Solicitar baja de cuenta</Btn>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {bajaAbierta && (
+        <PanelSolicitarBaja apiFetch={apiFetch} cantidadPacientes={cuenta.cantidadPacientes}
+          onCerrar={() => setBajaAbierta(false)}
+          onSolicitada={() => { setBajaAbierta(false); cargar() }} />
+      )}
+    </div>
+  )
+}
+
+function BtnDescargarTodas({ onClick, descargando }) {
+  return (
+    <button type="button" onClick={onClick} disabled={descargando}
+      style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, flexShrink: 0, padding: '10px 18px', borderRadius: 100,
+        border: `1px solid ${T.black}`, background: T.black, color: T.white, cursor: descargando ? 'default' : 'pointer',
+        fontFamily: T.font, fontSize: 13, fontWeight: 600, opacity: descargando ? 0.6 : 1, whiteSpace: 'nowrap' }}>
+      <IcoDescarga size={15} />
+      {descargando ? 'Generando…' : 'Descargar todas'}
+    </button>
+  )
+}
+
+/**
+ * Pedido de baja en 3 pasos: 1) descargar todas las historias clínicas, 2) confirmar con el check
+ * (se habilita recién después de descargar), 3) motivo opcional. "Solicitar baja" se habilita con el check.
+ */
+function PanelSolicitarBaja({ apiFetch, cantidadPacientes, onCerrar, onSolicitada }) {
+  const [descargando, setDescargando] = useState(false)
+  const [descargado, setDescargado]   = useState(null)
+  const [errorDesc, setErrorDesc]     = useState(null)
+  const [confirmo, setConfirmo]       = useState(false)
+  const [motivo, setMotivo]           = useState('')
+  const [enviando, setEnviando]       = useState(false)
+  const [error, setError]             = useState(null)
+
+  async function handleDescargar() {
+    setDescargando(true); setErrorDesc(null)
+    const r = await descargarTodasHistoriasClinicas(apiFetch)
+    setDescargando(false)
+    if (r.ok) setDescargado(r.nombre)
+    else setErrorDesc(r.error)
+  }
+
+  async function handleSolicitar() {
+    setEnviando(true); setError(null)
+    const res = await apiFetch('/cuenta/solicitar-baja', { method: 'POST', body: JSON.stringify({ motivo, confirmoDescarga: confirmo }) })
+    setEnviando(false)
+    if (!res?.ok) {
+      const err = await res?.json().catch(() => null)
+      setError(err?.error || 'No se pudo enviar la solicitud.')
+      return
+    }
+    onSolicitada()
+  }
+
+  const paso  = { display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 18, borderBottom: `1px solid ${T.gray1}` }
+  const num   = { fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray5 }
+  const texto = { fontFamily: T.font, fontSize: 13.5, color: T.gray4, lineHeight: 1.55 }
+
+  return (
+    <SidePanel open onClose={onCerrar} title="Solicitar baja de cuenta" width={460}
+      footer={<>
+        <Btn variant="outline" onClick={onCerrar}>Cancelar</Btn>
+        <Btn variant="destructive" onClick={handleSolicitar} disabled={!descargado || !confirmo || enviando}>{enviando ? 'Enviando…' : 'Solicitar baja'}</Btn>
+      </>}>
+      <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ ...texto, fontSize: 14, color: T.black, background: '#fff8f0', border: '1px solid #f5c27a', borderRadius: 10, padding: '12px 14px' }}>
+          Antes de pedir la baja tenés que descargar las historias clínicas de tus pacientes:
+          la ley 26.529 te obliga a conservarlas por un mínimo de 10 años y, una vez procesada la baja, se eliminan de HolaDoc.
+        </div>
+
+        <div style={paso}>
+          <span style={num}>Paso 1 · Descargar</span>
+          <div style={texto}>Un PDF por cada uno de tus {cantidadPacientes} pacientes, en un archivo ZIP.</div>
+          <div><BtnDescargarTodas onClick={handleDescargar} descargando={descargando} /></div>
+          {descargando && <div style={{ ...texto, fontSize: 12 }}>Generando el archivo… puede tardar hasta un minuto.</div>}
+          {descargado && <div style={{ fontFamily: T.font, fontSize: 13, color: '#15803d' }}>✓ Descargado: {descargado}</div>}
+          {errorDesc && <ErrorMsg>{errorDesc}</ErrorMsg>}
+        </div>
+
+        <div style={{ ...paso, opacity: descargado ? 1 : 0.45 }}>
+          <span style={num}>Paso 2 · Confirmar</span>
+          <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', cursor: descargado ? 'pointer' : 'not-allowed', ...texto, color: T.black }}>
+            <input type="checkbox" checked={confirmo} disabled={!descargado} onChange={e => setConfirmo(e.target.checked)} style={{ marginTop: 3 }} />
+            Descargué y guardé en un lugar seguro todas las historias clínicas.
+          </label>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span style={num}>Paso 3 · Motivo (opcional)</span>
+          <textarea value={motivo} onChange={e => setMotivo(e.target.value)} rows={3} maxLength={1000}
+            placeholder="Contanos por qué dejás HolaDoc (nos ayuda a mejorar)"
+            style={{ fontFamily: T.font, fontSize: 14, padding: '10px 12px', border: `1px solid ${T.gray1}`, borderRadius: 8, resize: 'vertical', outline: 'none', color: T.black }} />
+          <div style={{ ...texto, fontSize: 12 }}>
+            Tu cuenta sigue activa hasta que confirmemos la baja. Te vamos a contactar por mail.
+          </div>
+          {error && <ErrorMsg>{error}</ErrorMsg>}
+        </div>
+      </div>
+    </SidePanel>
+  )
+}
+
 function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
   const isMobile = useIsMobile()
   const [tab,     setTab]     = useState(tabInicial || 'medios-pago')
@@ -3147,7 +3345,7 @@ function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
 
       {/* Tabs */}
       <div style={{ padding: isMobile ? '18px 16px 0' : '22px 32px 0', flexShrink: 0, display: 'flex', gap: isMobile ? 20 : 34, borderBottom: `1px solid ${T.gray1}`, overflowX: 'auto' }}>
-        {AJUSTES_TABS.map(t => {
+        {[...AJUSTES_TABS, TAB_MI_CUENTA].map(t => {
           const active = t.key === tab
           const count = counts[t.key]
           return (
@@ -3183,7 +3381,7 @@ function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
       </div>
 
       <div style={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <VistaABMSimple
+        {tab === TAB_MI_CUENTA.key ? <VistaMiCuenta apiFetch={apiFetch} /> : <VistaABMSimple
           key={activo.key}
           apiFetch={apiFetch}
           endpoint={activo.endpoint}
@@ -3196,7 +3394,7 @@ function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
           placeholder={activo.placeholder}
           searchPlaceholder={activo.searchPlaceholder}
           onCountChange={next => onCountChange(activo.key, next)}
-        />
+        />}
       </div>
     </div>
   )
