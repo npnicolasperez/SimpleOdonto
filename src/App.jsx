@@ -1627,6 +1627,14 @@ function LoginLogo({ dark, size = 18 }) {
   )
 }
 
+// ── Precios de los planes (fuente de verdad del front) ──
+// Cambiar acá si actualiza el pricing. El back tiene su propia copia en AdminNotificationService.
+const PLAN_MENSUAL_PRECIO = 28900
+const PLAN_ANUAL_PRECIO   = 21900
+const PLAN_ANUAL_TOTAL    = PLAN_ANUAL_PRECIO * 12
+const PLAN_AHORRO_PCT     = Math.round((1 - PLAN_ANUAL_PRECIO / PLAN_MENSUAL_PRECIO) * 100)
+const fmtPrecio = (n) => n.toLocaleString('es-AR')
+
 function VistaLogin({ onLogin }) {
   const isMobile = useIsMobile()
   const [cargando,        setCargando]        = useState(false)
