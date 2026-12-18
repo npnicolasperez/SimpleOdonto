@@ -418,12 +418,6 @@ export default function App() {
     setToken(null); setUsuario(null)
   }
 
-  // Página de bienvenida post-pago: MercadoPago redirige acá tras pagar la suscripción.
-  // Se detecta por path porque no usamos React Router; sale del flujo normal de auth.
-  if (window.location.pathname === '/post-pago') {
-    return <><TopLoader /><VistaPostPago /></>
-  }
-
   // Página pública de guía / documentación — accesible sin login, solo lectura.
   // La URL incluye un token (UUID) para que no sea adivinable. El token vive en
   // VITE_GUIA_TOKEN (Railway) con fallback local. El link se genera en el back y se
@@ -1633,162 +1627,6 @@ function LoginLogo({ dark, size = 18 }) {
   )
 }
 
-/**
- * Pantalla a la que redirige MercadoPago después de pagar la suscripción (back_url del plan).
- * Muestra mensaje cálido + barra de progreso animada de 10s. Al completar, redirige al login
- * (donde el usuario inicia sesión con Google y entra como ACTIVO porque el webhook ya activó
- * su cuenta del lado del back).
- */
-function VistaPostPago() {
-  const isMobile = useIsMobile()
-  const [progreso,    setProgreso]    = useState(0)
-  // Estados: 'pidiendo-email' (default — pedimos siempre el email para vincular el pago al
-  // profesional), 'activando' (submit en curso), 'ok' (activada), 'error' (algo falló).
-  const [estado,      setEstado]      = useState('pidiendo-email')
-  // Pre-fill best-effort desde localStorage si el user pre-registró en el mismo browser.
-  // No es bloqueante si está vacío.
-  const [email,       setEmail]       = useState(() => {
-    try { return localStorage.getItem('postPagoEmail') || '' } catch { return '' }
-  })
-  const [enviando,    setEnviando]    = useState(false)
-  const [errorMsg,    setErrorMsg]    = useState(null)
-  const DURACION_MS = 10_000
-
-  // preapproval_id viene en la URL que MP usa para redirigir al back_url tras el pago.
-  const preapprovalId = useMemo(() => new URLSearchParams(window.location.search).get('preapproval_id'), [])
-
-  // La barra de progreso solo arranca después de la activación (ok / error). Mientras esperamos
-  // el input del user no contamos — no tendría sentido el redirect automático.
-  useEffect(() => {
-    if (estado !== 'ok' && estado !== 'error') return
-    const inicio = Date.now()
-    const tick = setInterval(() => {
-      const transcurrido = Date.now() - inicio
-      const pct = Math.min(100, (transcurrido / DURACION_MS) * 100)
-      setProgreso(pct)
-      if (pct >= 100) {
-        clearInterval(tick)
-        window.location.href = '/'
-      }
-    }, 80)
-    return () => clearInterval(tick)
-  }, [estado])
-
-  function handleSubmitEmail(e) {
-    e.preventDefault()
-    if (!email.trim() || !preapprovalId) return
-    setErrorMsg(null)
-    setEnviando(true)
-    fetch(`${API_URL}/auth/confirmar-pago`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify({ email: email.trim(), preapprovalId }),
-    })
-      .then(res => res.ok ? res.json() : Promise.reject())
-      .then(data => {
-        if (data?.ok) {
-          setEstado('ok')
-          // Limpiamos credenciales viejas del browser (si el user tenía sesión previa con otra
-          // cuenta, su JWT podría matchear por email al row recién activado y saltearse el login
-          // con Google). Forzamos siempre el flow de login completo post-activación.
-          try {
-            localStorage.removeItem('postPagoEmail')
-            localStorage.removeItem('so_token')
-            localStorage.removeItem('so_usuario')
-          } catch {}
-        } else {
-          // El back devuelve {ok:false} si el email no existe o la preapproval no es válida.
-          // Mantenemos el formulario para que el user corrija sin tener que reiniciar el flow.
-          setErrorMsg('No pudimos encontrar tu cuenta con ese email. Revisá que sea el mismo con el que te registraste.')
-        }
-      })
-      .catch(() => setErrorMsg('Hubo un error al conectar con el servidor. Probá de nuevo en unos segundos.'))
-      .finally(() => setEnviando(false))
-  }
-
-  return (
-    <div style={{
-      minHeight: '100vh', background: T.gray2,
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: isMobile ? '24px 16px' : '40px', fontFamily: T.font,
-    }}>
-      <div style={{
-        background: T.white, borderRadius: 16, padding: isMobile ? '32px 24px' : '48px 56px',
-        boxShadow: '0 2px 24px rgba(0,0,0,0.06)', maxWidth: 460, width: '100%', textAlign: 'center',
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
-          <LoginLogo size={22} />
-        </div>
-
-        {estado === 'pidiendo-email' && (
-          <>
-            <Badge>Pago recibido</Badge>
-            <div style={{ fontSize: 18, fontWeight: 700, color: T.black, letterSpacing: '-0.01em', marginTop: 6 }}>
-              Una cosa más
-            </div>
-            <div style={{ fontSize: 13, color: T.gray3, marginTop: 8, lineHeight: 1.6 }}>
-              Ingresá el email con el que te registraste en holaDoc para vincular tu pago y activar tu cuenta.
-            </div>
-            <form onSubmit={handleSubmitEmail} style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <input
-                type="email" autoFocus required value={email}
-                onChange={e => { setEmail(e.target.value); setErrorMsg(null) }}
-                placeholder="tu@email.com"
-                style={{ width: '100%', padding: '12px 14px', border: `1.5px solid ${errorMsg ? '#dc2626' : T.gray1}`, borderRadius: 8, fontFamily: T.font, fontSize: 14, color: T.black, background: T.white, outline: 'none', boxSizing: 'border-box', textAlign: 'center' }}
-              />
-              {errorMsg && (
-                <div style={{ fontSize: 12, color: '#dc2626', lineHeight: 1.5, textAlign: 'left' }}>{errorMsg}</div>
-              )}
-              <button type="submit" disabled={enviando || !email.trim() || !preapprovalId}
-                style={{ padding: '12px', background: T.black, color: T.white, border: 'none', borderRadius: 10, fontFamily: T.font, fontWeight: 700, fontSize: 13.5, cursor: (enviando || !email.trim() || !preapprovalId) ? 'not-allowed' : 'pointer', opacity: (enviando || !email.trim() || !preapprovalId) ? 0.5 : 1 }}>
-                {enviando ? 'Activando…' : 'Activar mi cuenta'}
-              </button>
-            </form>
-            {!preapprovalId && (
-              <div style={{ marginTop: 14, fontSize: 11, color: T.gray4, lineHeight: 1.5 }}>
-                No detectamos un pago en esta página. Si llegaste acá por error, volvé al <a href="/" style={{ color: T.black }}>login</a>.
-              </div>
-            )}
-          </>
-        )}
-
-        {(estado === 'ok' || estado === 'error') && (
-          <>
-            <Badge>{estado === 'ok' ? 'Cuenta activada' : 'No pudimos activar'}</Badge>
-            <div style={{ fontSize: 18, fontWeight: 700, color: T.black, letterSpacing: '-0.01em', marginTop: 6 }}>
-              {estado === 'ok' ? 'Bienvenido a la comunidad de HolaDocApp' : 'Hubo un problema activando tu cuenta'}
-            </div>
-            <div style={{ fontSize: 13, color: T.gray3, marginTop: 8, lineHeight: 1.6 }}>
-              {estado === 'ok'
-                ? 'Tu cuenta ya está activa. En unos segundos te vamos a redirigir al login para que entres con Google.'
-                : 'Vamos a redirigirte al login. Si no podés entrar, contactanos para activarte manualmente.'}
-            </div>
-
-            <div style={{ marginTop: 28, height: 6, width: '100%', background: T.gray1, borderRadius: 100, overflow: 'hidden' }}>
-              <div style={{
-                height: '100%', width: `${progreso}%`, background: estado === 'error' ? '#dc2626' : T.black,
-                borderRadius: 100, transition: 'width 0.08s linear',
-              }} />
-            </div>
-            <div style={{ marginTop: 10, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>
-              Redirigiendo · {Math.round(progreso)}%
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
-
-// ── Precios de los planes (fuente de verdad del front) ──
-// Cambiar acá si actualiza el pricing. El back tiene su propia copia en AdminNotificationService.
-const PLAN_MENSUAL_PRECIO = 28900
-const PLAN_ANUAL_PRECIO   = 21900
-const PLAN_ANUAL_TOTAL    = PLAN_ANUAL_PRECIO * 12
-const PLAN_AHORRO_PCT     = Math.round((1 - PLAN_ANUAL_PRECIO / PLAN_MENSUAL_PRECIO) * 100)
-const fmtPrecio = (n) => n.toLocaleString('es-AR')
-
 function VistaLogin({ onLogin }) {
   const isMobile = useIsMobile()
   const [cargando,        setCargando]        = useState(false)
@@ -1885,10 +1723,6 @@ function VistaLogin({ onLogin }) {
         setTurnstileToken(null)
         return
       }
-      // Guardamos el email para que /post-pago lo use al confirmar el pago con el back (MP no
-      // propaga external_reference desde el query string del init_point del plan, así que la
-      // forma de mapear pago → profesional es vía este localStorage).
-      try { localStorage.setItem('postPagoEmail', form.email.trim()) } catch {}
       setModo('exito')
     } catch { setError('No se pudo conectar con el servidor') }
     finally { setCargando(false) }
