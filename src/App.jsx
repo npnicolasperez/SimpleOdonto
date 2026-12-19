@@ -491,8 +491,36 @@ const NAV_ITEMS = [
   { key: 'especialidades', label: 'Especialidades', group: 'Configuración', adminOnly: true },
 ]
 
+/**
+ * Al volver de autorizar Google Calendar, el back redirige con el resultado en la URL
+ * (?calendarConectado=true&sincronizados=N&fallidos=M | &syncError=true | ?calendarError=true).
+ * Devuelve el aviso a mostrar, o null si no venimos de Google.
+ */
+function leerResultadoCalendar() {
+  const q = new URLSearchParams(window.location.search)
+  if (q.get('calendarError') === 'true') {
+    return { title: 'No se pudo conectar Google Calendar', message: 'Google no completó la conexión. Probá de nuevo desde el botón "Conectar" en Turnos.' }
+  }
+  if (q.get('calendarConectado') !== 'true') return null
+
+  const title = '✓ Google Calendar conectado'
+  if (q.get('syncError') === 'true') {
+    return { title, message: 'No pudimos sincronizar todos tus turnos en este momento. Lo vamos a reintentar automáticamente.' }
+  }
+  const enviados = parseInt(q.get('sincronizados'), 10) || 0
+  const fallidos = parseInt(q.get('fallidos'), 10) || 0
+  let message = enviados === 0 ? 'Tus turnos ya estaban al día.'
+    : enviados === 1 ? 'Se sincronizó 1 turno.'
+    : `Se sincronizaron ${enviados} turnos.`
+  if (fallidos > 0) {
+    message = `${enviados === 0 ? '' : message + ' '}${fallidos === 1 ? '1 turno no se pudo enviar' : `${fallidos} turnos no se pudieron enviar`}; lo vamos a reintentar automáticamente.`
+  }
+  return { title, message }
+}
+
 export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, demoMode = false, extraTopBanner = null }) {
-  const [vista, setVista] = useState('dashboard')
+  const [resultadoCalendar] = useState(() => demoMode ? null : leerResultadoCalendar())
+  const [vista, setVista] = useState(resultadoCalendar ? 'turnos' : 'dashboard')
   const [consultaEditarInicial,  setConsultaEditarInicial]  = useState(null) // { consultaId, pacienteId } | null — set desde Finanzas para editar una consulta pendiente
   const [finanzasMesInicial,     setFinanzasMesInicial]     = useState(null) // { año, mes } | null
   const [finanzasSubVistaInicial, setFinanzasSubVistaInicial] = useState(null) // 'dash' | 'movimientos' | null
@@ -502,6 +530,13 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { openAlert, dialog: alertDialog } = useAlert()
   const [reporteEnviando, setReporteEnviando] = useState(false)
+
+  // Aviso al volver de Google; se limpia la URL para que no reaparezca al recargar.
+  useEffect(() => {
+    if (!resultadoCalendar) return
+    openAlert(resultadoCalendar.message, { title: resultadoCalendar.title })
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [resultadoCalendar])
 
   // Auto-cerrar el drawer al pasar a desktop o al navegar
   useEffect(() => { if (!isMobile) setSidebarOpen(false) }, [isMobile])
@@ -8030,6 +8065,20 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
 
   useEffect(() => { cargarTurnos() }, [cargarTurnos])
   useEffect(() => { cargarEstadoCal() }, [cargarEstadoCal])
+
+  // Google se autoriza en otra pestaña: al volver a ésta, revalidar para que el punto pase a
+  // verde (y se vean los turnos que hayan cambiado) sin tener que recargar.
+  useEffect(() => {
+    if (calConectado !== false) return
+    async function revalidar() {
+      const res = await apiFetch('/calendar/status')
+      if (!res?.ok) return
+      const data = await res.json()
+      if (data.conectado) { setCalConectado(true); cargarTurnos() }
+    }
+    window.addEventListener('focus', revalidar)
+    return () => window.removeEventListener('focus', revalidar)
+  }, [calConectado, apiFetch, cargarTurnos])
 
   async function cargarFormDeps() {
     apiFetch('/pacientes?size=200').then(r => r?.ok && r.json().then(d => setPacientes(Array.isArray(d) ? d : (d.content ?? []))))
