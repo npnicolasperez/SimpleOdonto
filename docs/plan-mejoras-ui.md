@@ -240,7 +240,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Contraste y tamaño mínimo de 12 px en textos grises (L6, F5)
 - [x] Alergias como alerta roja en la ficha y en nueva consulta
 - [x] Unificar formatos de fecha (DD/MM/AAAA) y montos
-- [ ] Capitalizar nombres de pacientes, consultorios y usuario al guardar
+- [x] Capitalizar nombres de pacientes, consultorios y usuario — decidido: solo al mostrarlos, sin modificar lo guardado
 - [ ] Corregir “19 De Diciembre De 2026”
 - [ ] Fecha de hoy y consultorio habitual como default en consulta y turno
 - [ ] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”

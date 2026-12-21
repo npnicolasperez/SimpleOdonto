@@ -385,6 +385,20 @@ function anguloHaciaLinea(ix, iy, a, midx, midy) {
   return d1 <= d2 ? a : a + Math.PI
 }
 
+const PARTICULAS_NOMBRE = new Set(['de', 'del', 'la', 'las', 'los', 'y', 'e', 'da', 'das', 'do', 'dos', 'di', 'van', 'von'])
+/**
+ * Muestra nombres con mayúscula inicial ("perez, nicolas" → "Perez, Nicolas") sin tocar lo guardado.
+ * Respeta palabras que ya traen mayúsculas (OSDE, McDonald) y partículas internas ("de la").
+ */
+function capitalizar(txt) {
+  if (txt == null || txt === '') return txt
+  return String(txt).split(/(\s+|-)/).map((w, i) => {
+    if (!w || /^(\s+|-)$/.test(w) || w !== w.toLocaleLowerCase('es')) return w
+    if (i > 0 && PARTICULAS_NOMBRE.has(w)) return w
+    return w.charAt(0).toLocaleUpperCase('es') + w.slice(1)
+  }).join('')
+}
+
 /** Fecha en formato DD/MM/AAAA. Acepta 'AAAA-MM-DD' (sin pasar por Date, que la tomaría como UTC
  *  y mostraría el día anterior en Argentina) o un ISO con hora. */
 function fmtFecha(iso) {
@@ -621,7 +635,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
           {usuario?.foto && <img src={usuario.foto} alt="" referrerPolicy="no-referrer" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }} />}
           {!isMobile && (
             <span style={{ fontFamily: T.font, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
-              {usuario?.nombre} {usuario?.apellido}
+              {capitalizar(usuario?.nombre)} {capitalizar(usuario?.apellido)}
             </span>
           )}
         </div>
@@ -2755,7 +2769,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
       <div style={{ padding: isMobile ? '20px 16px 8px' : '32px 32px 12px', display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <div style={{ fontFamily: T.font, fontSize: isMobile ? 24 : 30, fontWeight: 700, letterSpacing: '-0.02em', color: T.black, lineHeight: 1.15 }}>
-            {saludo}, {usuario?.nombre}
+            {saludo}, {capitalizar(usuario?.nombre)}
           </div>
           <div style={{ fontFamily: T.font, fontSize: 14, color: T.gray4, marginTop: 6 }}>
             Esto es lo que tenés hoy.
@@ -2787,13 +2801,13 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
               {turnosHoy.map((t, i) => {
                 const esProximo = i === proximoIdx
                 const nombre = t.pacienteNombre && t.pacienteApellido
-                  ? `${t.pacienteNombre} ${t.pacienteApellido}`
-                  : (t.nombrePacienteLibre || '—')
+                  ? `${capitalizar(t.pacienteNombre)} ${capitalizar(t.pacienteApellido)}`
+                  : (capitalizar(t.nombrePacienteLibre) || '—')
                 const partes = []
                 if (t.motivo) partes.push(t.motivo)
                 if (t.obraSocialNombre) partes.push(t.obraSocialNombre)
                 else if (t.tipoPago === 'PARTICULAR') partes.push('Particular')
-                if (t.consultorioNombre) partes.push(t.consultorioNombre)
+                if (t.consultorioNombre) partes.push(capitalizar(t.consultorioNombre))
                 const descripcion = partes.join(' · ')
                 const estado = t.estado === 'CONFIRMADO' ? 'CONFIRMADO' : 'SIN CONFIRMAR'
                 const estadoColor = t.estado === 'CONFIRMADO' ? '#4ade80' : '#fb923c'
@@ -3053,7 +3067,7 @@ function VistaMiCuenta({ apiFetch }) {
 
         <div style={card}>
           <span style={label}>Mi cuenta</span>
-          <div style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black }}>{cuenta.nombre} {cuenta.apellido}</div>
+          <div style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black }}>{capitalizar(cuenta.nombre)} {capitalizar(cuenta.apellido)}</div>
           <div style={texto}>
             {cuenta.email}
             {cuenta.especialidad && <> · {cuenta.especialidad}</>}
@@ -3529,7 +3543,7 @@ function PacientePicker({ pacientes, value, onChange, placeholder = 'Buscar por 
         value={query}
         onChange={e => { setQuery(e.target.value); onChange('') }}
         onBlur={() => setTimeout(() => setQuery(''), 150)}
-        placeholder={selec ? `${selec.apellido}, ${selec.nombre}` : placeholder}
+        placeholder={selec ? `${capitalizar(selec.apellido)}, ${capitalizar(selec.nombre)}` : placeholder}
         style={{ width: '100%', padding: '13px 16px', border: '1px solid #e0e0dc', borderRadius: 10, fontFamily: T.font, fontSize: 15, color: T.black, outline: 'none', boxSizing: 'border-box', background: T.white }}
       />
       {filtrados.length > 0 && (
@@ -3541,7 +3555,7 @@ function PacientePicker({ pacientes, value, onChange, placeholder = 'Buscar por 
               onMouseEnter={e => e.currentTarget.style.background = T.gray2}
               onMouseLeave={e => e.currentTarget.style.background = T.white}
             >
-              <span style={{ fontWeight: 600 }}>{p.apellido}, {p.nombre}</span>
+              <span style={{ fontWeight: 600 }}>{capitalizar(p.apellido)}, {capitalizar(p.nombre)}</span>
               {p.dni && <span style={{ fontSize: 12, color: T.gray4, marginLeft: 8 }}>DNI {p.dni}</span>}
             </div>
           ))}
@@ -4098,7 +4112,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
 
   async function handleEliminar(e) {
     e.stopPropagation()
-    if (!await openConfirm(`¿Eliminar a ${p.apellido}, ${p.nombre}?`)) return
+    if (!await openConfirm(`¿Eliminar a ${capitalizar(p.apellido)}, ${capitalizar(p.nombre)}?`)) return
     const res = await apiFetch(`/pacientes/${p.id}`, { method: 'DELETE' })
     if (res && res.ok) { onEliminar(); return }
     const err = await res?.json().catch(() => null)
@@ -4144,7 +4158,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
       {/* Center: nombre + meta */}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 5 }}>
         <div style={{ fontFamily: T.font, fontSize: isMobile ? 15 : 17, fontWeight: 700, color: T.black, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {p.apellido}, {p.nombre}
+          {capitalizar(p.apellido)}, {capitalizar(p.nombre)}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           {p.dni && (
@@ -4209,7 +4223,7 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
 
   async function handleEliminar(e) {
     e.stopPropagation()
-    if (!await openConfirm(`¿Eliminar a ${p.apellido}, ${p.nombre}?`)) return
+    if (!await openConfirm(`¿Eliminar a ${capitalizar(p.apellido)}, ${capitalizar(p.nombre)}?`)) return
     const res = await apiFetch(`/pacientes/${p.id}`, { method: 'DELETE' })
     if (res && res.ok) { onEliminar(); return }
     const err = await res?.json().catch(() => null)
@@ -4223,7 +4237,7 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
         style={{ padding: '14px 16px', minHeight: 52, display: 'flex', alignItems: 'center', borderBottom: `1px solid ${T.gray2}`, cursor: 'pointer', background: T.white }}
       >
         <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 500, color: T.black, letterSpacing: '0.01em' }}>
-          {p.apellido}, {p.nombre}
+          {capitalizar(p.apellido)}, {capitalizar(p.nombre)}
         </span>
       </div>
     )
@@ -4235,7 +4249,7 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
       onClick={onClick} onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
       style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1.5fr 1fr 40px', padding: '0 24px', minHeight: 50, alignItems: 'center', borderBottom: `1px solid ${T.gray2}`, background: hov ? T.gray2 : T.white, cursor: 'pointer', transition: 'background 0.1s' }}
     >
-      <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 500, color: T.black, letterSpacing: '0.02em' }}>{p.apellido}, {p.nombre}</span>
+      <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 500, color: T.black, letterSpacing: '0.02em' }}>{capitalizar(p.apellido)}, {capitalizar(p.nombre)}</span>
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.dni || '—'}</span>
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.telefono || '—'}</span>
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.obrasSociales?.length > 0 ? `${p.obrasSociales[0].obraSocialNombre}${p.obrasSociales.length > 1 ? ` +${p.obrasSociales.length - 1}` : ''}` : '—'}</span>
@@ -4380,7 +4394,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
             <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {p.apellido}, {p.nombre}
+              {capitalizar(p.apellido)}, {capitalizar(p.nombre)}
             </div>
             <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray5, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {edad != null && `${edad} años`}
@@ -4522,7 +4536,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {p.apellido}, {p.nombre}
+                {capitalizar(p.apellido)}, {capitalizar(p.nombre)}
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                 {edad != null && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray5 }}>{edad} años</span>}
@@ -5067,7 +5081,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
                 {p.nombre?.[0]}{p.apellido?.[0]}
               </div>
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: T.font, fontSize: '1rem', fontWeight: 700, color: T.white }}>{p.apellido}, {p.nombre}</div>
+                <div style={{ fontFamily: T.font, fontSize: '1rem', fontWeight: 700, color: T.white }}>{capitalizar(p.apellido)}, {capitalizar(p.nombre)}</div>
                 <div style={{ fontFamily: T.font, fontSize: '0.75rem', color: '#b0b0b0', marginTop: 2 }}>
                   {[p.fechaNac && (() => { const e = new Date().getFullYear() - new Date(p.fechaNac).getFullYear(); return `${e} años` })(), p.obrasSociales?.[0]?.obraSocialNombre, p.grupoSanguineo].filter(Boolean).join(' · ')}
                 </div>
@@ -5099,7 +5113,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
                 <label style={fLbl}>Consultorio <span style={{ color: '#d97742' }}>*</span></label>
                 <select value={form.consultorioId} onChange={e => setForm(f => ({ ...f, consultorioId: e.target.value }))} style={fSel}>
                   <option value="">Seleccioná un consultorio...</option>
-                  {consultorios.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  {consultorios.map(c => <option key={c.id} value={c.id}>{capitalizar(c.nombre)}</option>)}
                 </select>
               </div>
             </div>
@@ -5540,7 +5554,7 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
             <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, lineHeight: 1.35, fontFamily: T.font, color: anulada ? T.gray4 : T.black, textDecoration: anulada ? 'line-through' : 'none' }}>{titulo}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {c.consultorioNombre && (
-                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{c.consultorioNombre}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{capitalizar(c.consultorioNombre)}</span>
               )}
               <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                 <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4 }}>{fmtFecha(c.fecha || c.dateCreated)}</span>
@@ -5840,7 +5854,7 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
         <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         {a.consultorioNombre && (
           <div style={{ marginTop: 4, fontSize: 12, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontWeight: 500 }}>
-            {a.consultorioNombre}
+            {capitalizar(a.consultorioNombre)}
           </div>
         )}
         {pendiente && (
@@ -6294,7 +6308,7 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
     >
       {!hidePaciente && (
         <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: '0.04em', color: T.black, fontFamily: T.font, lineHeight: 1.3 }}>
-          {a.pacienteApellido}, {a.pacienteNombre}
+          {capitalizar(a.pacienteApellido)}, {capitalizar(a.pacienteNombre)}
         </div>
       )}
 
@@ -6308,7 +6322,7 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
           )}
           <div style={{ flex: 1 }} />
           {a.consultorioNombre && (
-            <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{a.consultorioNombre}</div>
+            <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{capitalizar(a.consultorioNombre)}</div>
           )}
           <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         </div>
@@ -7469,7 +7483,7 @@ function EstudioFila({ a, onClick, onEliminar, onAsignar }) {
       <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 500, color: T.black, letterSpacing: '0.02em' }}>{a.nombre}</span>
       <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>
         {a.pacienteApellido
-          ? `${a.pacienteApellido}, ${a.pacienteNombre}`
+          ? `${capitalizar(a.pacienteApellido)}, ${capitalizar(a.pacienteNombre)}`
           : onAsignar
             ? <button onClick={e => { e.stopPropagation(); onAsignar() }}
                 style={{ background: 'none', border: `1px solid ${T.gray2}`, borderRadius: 2, padding: '2px 8px', fontFamily: T.font, fontSize: 12, color: T.gray4, cursor: 'pointer', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
@@ -7562,7 +7576,7 @@ function EstudioCard({ a, onAbrir, onEliminar, onAsignar }) {
         <div style={{ fontSize: 16, fontWeight: 600, color: T.black, fontFamily: T.font, lineHeight: 1.3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.nombre}</div>
         <div style={{ marginTop: 5, fontSize: 12, fontFamily: T.font, color: T.gray5 }}>
           {a.cantidadTrazos} {a.cantidadTrazos === 1 ? 'trazo' : 'trazos'}
-          {tienePaciente && ` · ${a.pacienteApellido}, ${a.pacienteNombre}`}
+          {tienePaciente && ` · ${capitalizar(a.pacienteApellido)}, ${capitalizar(a.pacienteNombre)}`}
         </div>
         {!tienePaciente && onAsignar && (
           <button onClick={e => { e.stopPropagation(); onAsignar() }}
@@ -7871,8 +7885,8 @@ const DIAS_SEMANA_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const MESES_CORTO = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
 function nombrePaciente(t) {
-  if (t.pacienteNombre) return `${t.pacienteApellido ?? ''} ${t.pacienteNombre}`.trim()
-  return t.nombrePacienteLibre || 'Sin nombre'
+  if (t.pacienteNombre) return capitalizar(`${t.pacienteApellido ?? ''} ${t.pacienteNombre}`.trim())
+  return capitalizar(t.nombrePacienteLibre) || 'Sin nombre'
 }
 
 function formatHora(fechaHora) {
@@ -7962,7 +7976,7 @@ function TurnosHoyPanel({ turnos, onClickTurno }) {
                   <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', background: col.bg, color: col.text, border: `1px solid ${col.border}`, padding: '1px 6px', borderRadius: 3 }}>{t.estado}</span>
                 </div>
                 <span style={{ fontFamily: T.font, fontSize: 12, color: T.black, fontWeight: 500 }}>{nombrePaciente(t)}</span>
-                {t.consultorioNombre && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>{t.consultorioNombre}</span>}
+                {t.consultorioNombre && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>{capitalizar(t.consultorioNombre)}</span>}
                 {t.motivo && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, fontStyle: 'italic' }}>{t.motivo}</span>}
                 <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray5, letterSpacing: '0.06em' }}>{t.duracionMinutos} min</span>
               </div>
@@ -8766,7 +8780,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                               onClick={e => mostrarPopup(e, t)}
                               style={{ position: 'absolute', top, height, ...positioning, background: col.bg, border: `1px solid ${col.border}`, borderRadius: 4, padding: '2px 6px', cursor: 'pointer', overflow: 'hidden', zIndex: 1, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6, boxSizing: 'border-box' }}>
                               <span style={{ fontSize: 12, fontWeight: 700, color: col.text, fontFamily: T.mono, lineHeight: 1.1, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
-                              <span style={{ fontSize: 12, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.pacienteApellido || t.nombrePacienteLibre || 'Sin nombre'}</span>
+                              <span style={{ fontSize: 12, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{capitalizar(t.pacienteApellido || t.nombrePacienteLibre) || 'Sin nombre'}</span>
                             </div>
                           )
                         })
@@ -8836,7 +8850,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                       {pacSelec.nombre?.[0]}{pacSelec.apellido?.[0]}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontFamily: T.font, fontSize: '0.92rem', fontWeight: 700, color: T.black }}>{pacSelec.apellido}, {pacSelec.nombre}</div>
+                      <div style={{ fontFamily: T.font, fontSize: '0.92rem', fontWeight: 700, color: T.black }}>{capitalizar(pacSelec.apellido)}, {capitalizar(pacSelec.nombre)}</div>
                       <div style={{ fontFamily: T.font, fontSize: '0.75rem', color: '#6b6b6b', marginTop: 2 }}>
                         {[
                           pacSelec.fechaNac && (() => { const e = new Date().getFullYear() - new Date(pacSelec.fechaNac).getFullYear(); return `${e} años` })(),
@@ -8923,7 +8937,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                 <label style={mLbl}>Consultorio <span style={{ color: '#d97742' }}>*</span></label>
                 <select name="consultorioId" value={form.consultorioId} onChange={handleChange} style={selectStyle}>
                   <option value="">Seleccioná...</option>
-                  {consultorios.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                  {consultorios.map(c => <option key={c.id} value={c.id}>{capitalizar(c.nombre)}</option>)}
                 </select>
               </div>
               <div>
@@ -9018,7 +9032,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
           {/* details */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
             <Row label="Hora">{formatHora(t.fechaHora)}{t.duracionMinutos ? ` · ${t.duracionMinutos} min` : ''}</Row>
-            {t.consultorioNombre && <Row label="Lugar">{t.consultorioNombre}</Row>}
+            {t.consultorioNombre && <Row label="Lugar">{capitalizar(t.consultorioNombre)}</Row>}
             {t.motivo            && <Row label="Motivo">{t.motivo}</Row>}
           </div>
           {/* actions */}
@@ -9566,7 +9580,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                 <select value={filtroConsCobros} onChange={e => setFiltroConsCobros(e.target.value)}
                   style={{ padding: '8px 28px 8px 14px', border: `1.5px solid ${filtroConsCobros ? T.black : T.gray1}`, borderRadius: 100, fontFamily: T.font, fontSize: 12, background: T.white, outline: 'none', color: T.black, cursor: 'pointer', appearance: 'none' }}>
                   <option value="">Todos los consultorios</option>
-                  {consNombresUniq.map(n => <option key={n} value={n}>{n}</option>)}
+                  {consNombresUniq.map(n => <option key={n} value={n}>{capitalizar(n)}</option>)}
                 </select>
                 {osFiltrados.length > 0 && (
                   <button onClick={selectAllOs}
@@ -9601,11 +9615,11 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                           </div>
                           {/* Info */}
                           <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{p.pacienteApellido}, {p.pacienteNombre}</div>
+                            <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{capitalizar(p.pacienteApellido)}, {capitalizar(p.pacienteNombre)}</div>
                             {p.descripcion && <div style={{ fontFamily: T.font, fontSize: 12, color: '#555', marginBottom: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.descripcion}</div>}
                             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                               {p.fecha && <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fmtFechaCorta(p.fecha?.toString ? p.fecha.toString() : String(p.fecha))}</span>}
-                              {p.consultorioNombre && <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{p.consultorioNombre}</span>}
+                              {p.consultorioNombre && <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{capitalizar(p.consultorioNombre)}</span>}
                             </div>
                           </div>
                           {/* Coseguro */}
@@ -9654,8 +9668,8 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                       }}
                         style={{ padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer' }}>
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{p.pacienteApellido}, {p.pacienteNombre}</div>
-                          {p.descripcion && <div style={{ fontFamily: T.font, fontSize: 12, color: '#555', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 4 }}>{p.descripcion}{p.consultorioNombre ? ` · ${p.consultorioNombre}` : ''}</div>}
+                          <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{capitalizar(p.pacienteApellido)}, {capitalizar(p.pacienteNombre)}</div>
+                          {p.descripcion && <div style={{ fontFamily: T.font, fontSize: 12, color: '#555', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 4 }}>{p.descripcion}{p.consultorioNombre ? ` · ${capitalizar(p.consultorioNombre)}` : ''}</div>}
                           <div style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fechaFmt}</div>
                         </div>
                         <div style={{ textAlign: 'right', marginRight: 8 }}>
@@ -9789,7 +9803,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               <button key={c.id === '' ? '__total' : c.id}
                 onClick={() => { setFiltroCons(c.id === '' ? '' : c.nombre); setFiltroConsId(c.id === '' ? null : c.id) }}
                 style={{ background: sel ? T.black : T.white, color: sel ? T.white : T.black, border: `1px solid ${sel ? T.black : T.gray1}`, borderRadius: 20, padding: '0 14px', height: 30, fontFamily: T.font, fontSize: 12, fontWeight: sel ? 600 : 400, cursor: 'pointer', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
-                {c.nombre}
+                {capitalizar(c.nombre)}
               </button>
             )
           })}
@@ -9949,7 +9963,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                                 <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.06em' }}>{tipoTxt}</span>
                               )}
                               {m.consultorioNombre && (
-                                <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{m.consultorioNombre}</span>
+                                <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{capitalizar(m.consultorioNombre)}</span>
                               )}
                             </div>
                           </div>
@@ -10015,7 +10029,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             <button key={c.id === '' ? '__total' : c.id}
               onClick={() => { setFiltroCons(c.id === '' ? '' : c.nombre); setFiltroConsId(c.id === '' ? null : c.id) }}
               style={{ background: sel ? T.black : T.white, color: sel ? T.white : T.black, border: `1px solid ${sel ? T.black : T.gray1}`, borderRadius: 20, padding: '0 14px', height: 30, fontFamily: T.font, fontSize: 12, fontWeight: sel ? 600 : 400, cursor: 'pointer', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
-              {c.nombre}
+              {capitalizar(c.nombre)}
             </button>
           )
         })}
@@ -10260,7 +10274,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               <select value={form.consultorioId} onChange={e => setForm(f => ({ ...f, consultorioId: e.target.value }))}
                       style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black, background: T.white }}>
                 <option value="">Seleccionar…</option>
-                {consultorios.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                {consultorios.map(c => <option key={c.id} value={c.id}>{capitalizar(c.nombre)}</option>)}
               </select>
             </div>
 
@@ -10310,7 +10324,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               <select value={formEgreso.consultorioId} onChange={e => setFormEgreso(f => ({ ...f, consultorioId: e.target.value }))}
                       style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black, background: T.white }}>
                 <option value="">Seleccionar…</option>
-                {consultorios.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                {consultorios.map(c => <option key={c.id} value={c.id}>{capitalizar(c.nombre)}</option>)}
               </select>
             </div>
 
@@ -10350,7 +10364,7 @@ function CobroOsCard({ c, fmtPesos, onAbrir, onEliminar }) {
       style={{ background: T.white, border: `1px solid ${hov ? T.black : T.gray1}`, borderRadius: 10, padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 16, cursor: 'pointer', boxShadow: hov ? '0 2px 12px rgba(0,0,0,0.07)' : '0 1px 3px rgba(0,0,0,0.04)', transition: 'all 0.15s' }}
     >
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>{c.obraSocialNombre}{c.consultorioNombre ? ` · ${c.consultorioNombre}` : ''}</span>
+        <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>{c.obraSocialNombre}{c.consultorioNombre ? ` · ${capitalizar(c.consultorioNombre)}` : ''}</span>
         <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em' }}>{fmtFecha(c.fecha)} · {c.cantidadIngresos} {c.cantidadIngresos === 1 ? 'consulta' : 'consultas'}{c.medioPagoNombre ? ` · ${c.medioPagoNombre}` : ''}</span>
       </div>
       <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 600, color: T.black, flexShrink: 0 }}>{fmtPesos(c.montoRecibido)}</span>
@@ -10389,7 +10403,7 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
               <div>
                 <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Cobro de obra social</span>
                 <div style={{ fontFamily: T.font, fontSize: 18, fontWeight: 700, color: T.black, letterSpacing: '-0.02em', marginTop: 4 }}>{detalle.obraSocialNombre}</div>
-                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{fmtFecha(detalle.fecha)}{detalle.consultorioNombre ? ` · ${detalle.consultorioNombre}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{fmtFecha(detalle.fecha)}{detalle.consultorioNombre ? ` · ${capitalizar(detalle.consultorioNombre)}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
               </div>
               <button onClick={onCerrar} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: T.gray4, padding: 4 }}>×</button>
             </div>
@@ -10416,7 +10430,7 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
                   <div key={i.ingresoId} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 10px', background: T.gray2, borderRadius: 6 }}>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontFamily: T.font, fontSize: 12, color: T.black, fontWeight: 500 }}>
-                        {i.pacienteApellido && (i.pacienteApellido + (i.pacienteNombre ? `, ${i.pacienteNombre}` : ''))}
+                        {i.pacienteApellido && (capitalizar(i.pacienteApellido) + (i.pacienteNombre ? `, ${capitalizar(i.pacienteNombre)}` : ''))}
                         {!i.pacienteApellido && (i.descripcion || 'Sin descripción')}
                       </div>
                       {i.pacienteApellido && i.descripcion && (
@@ -10567,7 +10581,7 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
                   <select value={form.consultorioId} onChange={e => setForm(f => ({ ...f, consultorioId: e.target.value }))}
                     style={{ width: '100%', marginTop: 7, fontFamily: T.font, fontSize: 15, border: '1px solid #e0e0dc', borderRadius: 10, padding: '13px 16px', outline: 'none', color: form.consultorioId ? T.black : T.gray5, background: T.white, boxSizing: 'border-box', appearance: 'none' }}>
                     <option value="">Seleccionar…</option>
-                    {(consultorios || []).map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+                    {(consultorios || []).map(c => <option key={c.id} value={c.id}>{capitalizar(c.nombre)}</option>)}
                   </select>
                 </div>
               </div>
