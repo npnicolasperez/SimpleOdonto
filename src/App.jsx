@@ -8337,7 +8337,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
         <div style={{ padding: '14px 16px 12px', flexShrink: 0, borderBottom: `1px solid ${T.gray1}` }}>
           <div style={{ fontFamily: T.font, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: T.black }}>Turnos</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
-            <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4, textTransform: 'capitalize', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtituloHeader}</span>
+            <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtituloHeader.charAt(0).toLocaleUpperCase('es') + subtituloHeader.slice(1)}</span>
             {modoVista === 'dia' && esHoyDiaActual && <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', background: T.black, color: T.white, padding: '2px 6px', borderRadius: 3 }}>Hoy</span>}
           </div>
         </div>
@@ -8602,7 +8602,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
               style={{ background: T.white, border: `1px solid ${T.gray1}`, cursor: 'pointer', width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, color: T.gray5, flexShrink: 0 }}>
               ›
             </button>
-            <span style={{ fontFamily: T.font, fontSize: 20, color: T.black, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'capitalize' }}>
+            <span style={{ fontFamily: T.font, fontSize: 20, color: T.black, fontWeight: 700, letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {(() => {
                 if (modoVista === 'dia') {
                   const d = diasRango[0] || rangoInicio

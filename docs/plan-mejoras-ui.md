@@ -241,7 +241,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Alergias como alerta roja en la ficha y en nueva consulta
 - [x] Unificar formatos de fecha (DD/MM/AAAA) y montos
 - [x] Capitalizar nombres de pacientes, consultorios y usuario — decidido: solo al mostrarlos, sin modificar lo guardado
-- [ ] Corregir “19 De Diciembre De 2026”
+- [x] Corregir “19 De Diciembre De 2026”
 - [ ] Fecha de hoy y consultorio habitual como default en consulta y turno
 - [ ] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”
 - [ ] Sacar el botón “+ Agregar” duplicado y el campo “Confirmar email”
