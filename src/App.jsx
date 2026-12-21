@@ -703,7 +703,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
           <div style={{ padding: '12px 16px', borderTop: `1px solid ${T.gray7}`, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {usuario?.esAdmin && !demoMode && (
               <Btn variant="outline" size="sm" fullWidth onClick={handleGenerarReporte} disabled={reporteEnviando}>
-                {reporteEnviando ? 'Enviando…' : '📊 Generar reporte'}
+                {reporteEnviando ? 'Enviando…' : 'Generar reporte'}
               </Btn>
             )}
             <Btn variant="outline" size="sm" fullWidth onClick={onLogout}>Cerrar sesión</Btn>
@@ -5322,58 +5322,27 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
           )}
 
           {/* ── Card: Firma del paciente ──
-              TEMPORALMENTE DESHABILITADO — la funcionalidad queda intacta en código para
-              cuando la reactivemos. Solo se oculta el interactivo con pointerEvents:none +
-              opacity, y se agrega un chip "Próximamente". Se saca en una versión futura. */}
-          <div style={{ ...fCard, display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
-              <span style={fSecLbl}>Firma del paciente (opcional)</span>
-              <span style={{
-                display: 'inline-flex', alignItems: 'center', gap: 5,
-                fontFamily: T.mono, fontSize: 12, fontWeight: 700,
-                letterSpacing: '0.14em', textTransform: 'uppercase',
-                color: '#92400e', background: '#fef3c7',
-                border: '1px solid #fbbf24',
-                borderRadius: 100, padding: '3px 10px',
-                transform: 'translateY(-1px)',
-              }}>
-                <span aria-hidden style={{ width: 5, height: 5, borderRadius: '50%', background: '#f59e0b' }} />
-                Próximamente
-              </span>
-            </div>
-            <div aria-disabled="true" style={{ opacity: 0.45, pointerEvents: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {firmaInfo.firmada && idActual ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
-                  <div style={{ width: 36, height: 36, borderRadius: '50%', background: T.black, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>Firmada por el paciente</div>
-                    {firmaInfo.firmaFecha && (
-                      <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, marginTop: 2 }}>
-                        {new Date(firmaInfo.firmaFecha).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              Pedir la firma sigue deshabilitado (la lógica queda intacta para reactivarla).
+              Mientras tanto la card sólo se muestra si la consulta ya tiene una firma guardada. */}
+          {firmaInfo.firmada && idActual && (
+            <div style={{ ...fCard, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <span style={fSecLbl}>Firma del paciente</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
+                <div style={{ width: 36, height: 36, borderRadius: '50%', background: T.black, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>Firmada por el paciente</div>
+                  {firmaInfo.firmaFecha && (
+                    <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, marginTop: 2 }}>
+                      {new Date(firmaInfo.firmaFecha).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </div>
                     )}
                   </div>
                   <FirmaImg apiFetch={apiFetch} consultaId={idActual} refreshKey={firmaInfo.firmaFecha} style={{ height: 48, maxWidth: 140, border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, objectFit: 'contain' }} />
                 </div>
-              ) : (
-                <>
-                  <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, lineHeight: 1.5 }}>
-                    {isMobileOrTouch
-                      ? 'Tocá el botón y pasale el dispositivo al paciente para que firme.'
-                      : 'Al solicitar la firma, pasale el celular al paciente. Cuando abra holaDoc en su celular, aparecerá el espacio para firmar.'}
-                    {!idActual && ' La consulta se guarda automáticamente al solicitar la firma.'}
-                  </div>
-                  <div>
-                    <Btn onClick={handleSolicitarFirma} disabled>
-                      {idActual ? 'Solicitar firma del paciente' : 'Guardar y solicitar firma'}
-                    </Btn>
-                  </div>
-                </>
-              )}
             </div>
-          </div>
+          )}
 
         </form>
       </div>

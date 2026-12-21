@@ -243,7 +243,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Capitalizar nombres de pacientes, consultorios y usuario — decidido: solo al mostrarlos, sin modificar lo guardado
 - [x] Corregir “19 De Diciembre De 2026”
 - [x] Fecha de hoy y consultorio habitual como default en consulta y turno
-- [ ] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”
+- [x] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”
 - [ ] Sacar el botón “+ Agregar” duplicado y el campo “Confirmar email”
 - [ ] Agregar og:image para WhatsApp (L10)
 - [ ] Mobile: área táctil mínima de 44×44 px en menú, flechas, chips y botones (M4)
