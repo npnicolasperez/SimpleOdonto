@@ -237,7 +237,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 **Etapa 1 — Victorias rápidas (1–2 semanas)**
 
 - [ ] Footer con Privacidad, Términos y contacto (L3) — mail de contacto hecho; los links legales salen cuando el abogado apruebe los textos
-- [ ] Contraste y tamaño mínimo de 12 px en textos grises (L6, F5)
+- [x] Contraste y tamaño mínimo de 12 px en textos grises (L6, F5)
 - [ ] Alergias como alerta roja en la ficha y en nueva consulta
 - [ ] Unificar formatos de fecha (DD/MM/AAAA) y montos
 - [ ] Capitalizar nombres de pacientes, consultorios y usuario al guardar

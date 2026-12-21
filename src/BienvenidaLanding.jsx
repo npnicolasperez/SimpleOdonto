@@ -45,7 +45,7 @@ export default function BienvenidaLanding({ tokenPath }) {
       <header style={{ background: T.white, borderBottom: `1px solid ${T.gray1}`, padding: isMobile ? '14px 20px' : '18px 40px', flexShrink: 0 }}>
         <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
           <Logo size={16} />
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray4 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
             <span aria-hidden style={{ width: 5, height: 5, borderRadius: '50%', background: T.black }} />
             Probá HolaDoc
           </span>
@@ -55,7 +55,7 @@ export default function BienvenidaLanding({ tokenPath }) {
       {/* Hero + CTAs */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: isMobile ? '40px 20px' : '64px 40px' }}>
         <div style={{ maxWidth: 780, width: '100%', textAlign: 'center', marginBottom: isMobile ? 36 : 48 }}>
-          <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 12 }}>
+          <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 12 }}>
             Bienvenido
           </div>
           <h1 style={{ margin: 0, fontSize: isMobile ? 30 : 42, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1, color: T.black }}>
@@ -90,7 +90,7 @@ export default function BienvenidaLanding({ tokenPath }) {
               <div style={{ width: 52, height: 52, borderRadius: 12, background: T.black, color: T.white, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 20, flexShrink: 0 }}>
                 {opt.icono}
               </div>
-              <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, marginBottom: 6 }}>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 6 }}>
                 {opt.subtitulo}
               </div>
               <div style={{ fontFamily: T.font, fontSize: isMobile ? 20 : 22, fontWeight: 800, letterSpacing: '-0.02em', color: T.black, marginBottom: 12 }}>
@@ -106,12 +106,12 @@ export default function BienvenidaLanding({ tokenPath }) {
           ))}
         </div>
 
-        <div style={{ marginTop: isMobile ? 36 : 48, textAlign: 'center', fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em', color: T.gray5 }}>
+        <div style={{ marginTop: isMobile ? 36 : 48, textAlign: 'center', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray5 }}>
           ¿Alguna duda? Respondé el mail que te enviamos y te contestamos al toque.
         </div>
       </main>
 
-      <footer style={{ padding: '24px 20px', textAlign: 'center', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', color: T.gray6, borderTop: `1px solid ${T.gray1}`, background: T.white, flexShrink: 0 }}>
+      <footer style={{ padding: '24px 20px', textAlign: 'center', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray6, borderTop: `1px solid ${T.gray1}`, background: T.white, flexShrink: 0 }}>
         holadocapp.com · para profesionales de la salud
       </footer>
     </div>

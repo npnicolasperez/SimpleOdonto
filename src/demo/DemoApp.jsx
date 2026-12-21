@@ -33,11 +33,11 @@ function DemoBanner() {
       </span>
       <span style={{ display: 'inline-flex', gap: 8 }}>
         <button onClick={() => { resetDemo(); window.location.reload() }}
-          style={{ fontFamily: T.font, fontSize: 11.5, fontWeight: 600, color: '#78350f', background: 'transparent', border: '1px solid #d97706', borderRadius: 100, padding: '3px 10px', cursor: 'pointer' }}>
+          style={{ fontFamily: T.font, fontSize: 12, fontWeight: 600, color: '#78350f', background: 'transparent', border: '1px solid #d97706', borderRadius: 100, padding: '3px 10px', cursor: 'pointer' }}>
           Reiniciar datos
         </button>
         <a href={salirHref}
-          style={{ fontFamily: T.font, fontSize: 11.5, fontWeight: 700, color: '#fff', background: '#111', border: '1px solid #111', borderRadius: 100, padding: '3px 10px', textDecoration: 'none' }}>
+          style={{ fontFamily: T.font, fontSize: 12, fontWeight: 700, color: '#fff', background: '#111', border: '1px solid #111', borderRadius: 100, padding: '3px 10px', textDecoration: 'none' }}>
           {salirLabel}
         </a>
       </span>
@@ -66,7 +66,7 @@ function DemoLimiteModal({ mensaje, onCerrar }) {
           </div>
           <div>
             <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>Límite del modo demo</div>
-            <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray4, marginTop: 3 }}>Esta acción está restringida</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginTop: 3 }}>Esta acción está restringida</div>
           </div>
         </div>
         <p style={{ margin: 0, fontFamily: T.font, fontSize: 14, lineHeight: 1.55, color: T.gray4 }}>

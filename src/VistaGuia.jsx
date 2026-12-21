@@ -21,7 +21,7 @@ function GuiaScreenshot({ children, caption }) {
         {children}
       </div>
       {caption && (
-        <figcaption style={{ marginTop: 8, fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray5 }}>
+        <figcaption style={{ marginTop: 8, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
           {caption}
         </figcaption>
       )}
@@ -43,13 +43,13 @@ function GuiaFigure({ label, caption }) {
         borderRadius: 12,
         aspectRatio: '16/10',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
-        color: T.gray4, fontFamily: T.mono, fontSize: 11,
+        color: T.gray4, fontFamily: T.mono, fontSize: 12,
         letterSpacing: '0.06em', textAlign: 'center', padding: 20,
       }}>
         <span>{label}</span>
       </div>
       {caption && (
-        <figcaption style={{ marginTop: 8, fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray5 }}>
+        <figcaption style={{ marginTop: 8, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
           {caption}
         </figcaption>
       )}
@@ -415,7 +415,7 @@ export default function VistaGuia() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <Logo size={16} />
           </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray4 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
             <span aria-hidden style={{ width: 5, height: 5, borderRadius: '50%', background: T.black }} />
             Guía de uso
           </span>
@@ -433,9 +433,9 @@ export default function VistaGuia() {
           {/* Chip decorativo con el ícono negro */}
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '5px 12px 5px 6px', marginBottom: 18, boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
             <span style={{ width: 20, height: 20, borderRadius: 6, background: T.black, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ fontFamily: T.font, fontSize: 11, fontWeight: 700, color: T.white, letterSpacing: '-0.03em', lineHeight: 1 }}>D</span>
+              <span style={{ fontFamily: T.font, fontSize: 12, fontWeight: 700, color: T.white, letterSpacing: '-0.03em', lineHeight: 1 }}>D</span>
             </span>
-            <span style={{ fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray4 }}>Documentación</span>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Documentación</span>
           </div>
           <h1 style={{ margin: 0, fontSize: isMobile ? 34 : 48, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.05 }}>
             Cómo funciona{' '}
@@ -454,7 +454,7 @@ export default function VistaGuia() {
       {/* ¿Qué es HolaDoc? */}
       <section style={{ padding: isMobile ? '8px 20px 24px' : '8px 40px 32px' }}>
         <div style={{ maxWidth: 720, margin: '0 auto' }}>
-          <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 12 }}>
+          <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 12 }}>
             ¿Qué es HolaDoc?
           </div>
           <p style={{ margin: 0, fontSize: 15.5, color: T.gray4, lineHeight: 1.75 }}>
@@ -501,7 +501,7 @@ export default function VistaGuia() {
         <div style={{ maxWidth: 720, margin: '0 auto' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
             <div style={{ width: 6, height: 6, borderRadius: '50%', background: T.black }} />
-            <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.black, fontWeight: 700 }}>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.black, fontWeight: 700 }}>
               Contenido · {SECCIONES.length} secciones
             </span>
             <div style={{ flex: 1, height: 1, background: T.gray1 }} />
@@ -545,7 +545,7 @@ export default function VistaGuia() {
                       {s.titulo}
                     </div>
                     {numBloques > 0 && (
-                      <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray4, marginTop: 3 }}>
+                      <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginTop: 3 }}>
                         {numBloques} {numBloques === 1 ? 'subsección' : 'subsecciones'}
                       </div>
                     )}
@@ -671,7 +671,7 @@ export default function VistaGuia() {
         </div>
       </main>
 
-      <footer style={{ padding: '24px 20px', textAlign: 'center', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', color: T.gray6, borderTop: `1px solid ${T.gray1}` }}>
+      <footer style={{ padding: '24px 20px', textAlign: 'center', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray6, borderTop: `1px solid ${T.gray1}` }}>
         holadocapp.com · para profesionales de la salud
       </footer>
     </div>

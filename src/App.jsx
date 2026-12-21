@@ -241,9 +241,9 @@ export const T = {
   white:   '#ffffff',
   gray1:   '#e0e0dc',   // --border
   gray2:   '#f6f6f4',   // --surface
-  gray3:   '#888888',   // --muted
+  gray3:   '#6b6b6b',   // --muted (texto secundario; mínimo AA sobre blanco)
   gray4:   '#555555',
-  gray5:   '#aaaaaa',
+  gray5:   '#6b6b6b',   // antes #aaa: no cumplía contraste como color de texto
   gray6:   '#cccccc',
   gray7:   '#eeeeec',   // --surface-2
   red:     '#cc0000',
@@ -435,7 +435,7 @@ export default function App() {
     return (
       <>
         <TopLoader />
-        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando…</div>}>
+        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando…</div>}>
           <BienvenidaLanding tokenPath={tokenBase} />
         </Suspense>
       </>
@@ -445,7 +445,7 @@ export default function App() {
     return (
       <>
         <TopLoader />
-        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando guía…</div>}>
+        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando guía…</div>}>
           <VistaGuia />
         </Suspense>
       </>
@@ -455,7 +455,7 @@ export default function App() {
     return (
       <>
         <TopLoader />
-        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando demo…</div>}>
+        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando demo…</div>}>
           <DemoApp />
         </Suspense>
       </>
@@ -466,7 +466,7 @@ export default function App() {
     return (
       <>
         <TopLoader />
-        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando demo…</div>}>
+        <Suspense fallback={<div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9a9a9a', fontFamily: T.font }}>Cargando demo…</div>}>
           <DemoApp />
         </Suspense>
       </>
@@ -608,7 +608,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {usuario?.foto && <img src={usuario.foto} alt="" referrerPolicy="no-referrer" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }} />}
           {!isMobile && (
-            <span style={{ fontFamily: T.font, fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
+            <span style={{ fontFamily: T.font, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
               {usuario?.nombre} {usuario?.apellido}
             </span>
           )}
@@ -663,7 +663,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
               return grupos.map(g => (
                 <div key={g} style={{ marginBottom: 8 }}>
                   {g && (
-                    <div style={{ padding: '10px 20px 6px', fontFamily: T.mono, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray3 }}>
+                    <div style={{ padding: '10px 20px 6px', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3 }}>
                       {g}
                     </div>
                   )}
@@ -785,7 +785,7 @@ function Badge({ variant = 'default', children }) {
   }
   const s = styles[variant] || styles.default
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 10px', fontSize: 10, fontFamily: T.mono, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', background: s.bg, color: s.color, border: `1px solid ${s.border}`, borderRadius: 100 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', padding: '2px 10px', fontSize: 12, fontFamily: T.mono, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', background: s.bg, color: s.color, border: `1px solid ${s.border}`, borderRadius: 100 }}>
       {children}
     </span>
   )
@@ -946,7 +946,7 @@ function FechaInput({ value, onChange, name, min = '1900-01-01', max = '2100-12-
         }}
       />
       <button type="button" onClick={abrirPicker} aria-label="Abrir calendario"
-        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', color: '#888' }}
+        style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 6, display: 'flex', alignItems: 'center', color: '#6b6b6b' }}
         onMouseEnter={e => e.currentTarget.style.color = T.black}
         onMouseLeave={e => e.currentTarget.style.color = '#888'}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
@@ -957,7 +957,7 @@ function FechaInput({ value, onChange, name, min = '1900-01-01', max = '2100-12-
       <input ref={hiddenDateRef} type="date" value={value || ''} onChange={onPickerChange}
         min={min} max={max} tabIndex={-1}
         style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 0, padding: 0, margin: 0, left: 0, top: 0 }} />
-      {error && <div style={{ fontSize: 11, color: T.red, marginTop: 4, fontFamily: T.font }}>Fecha inválida — usá DD/MM/AAAA</div>}
+      {error && <div style={{ fontSize: 12, color: T.red, marginTop: 4, fontFamily: T.font }}>Fecha inválida — usá DD/MM/AAAA</div>}
     </div>
   )
 }
@@ -1063,7 +1063,7 @@ function MontoInput({ value, onChange, name, style: extraStyle, placeholder = '0
 
   return (
     <div style={{ position: 'relative', width: '100%' }}>
-      <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#888', fontSize: 14, pointerEvents: 'none', fontFamily: T.font, userSelect: 'none' }}>$</span>
+      <span style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', color: '#6b6b6b', fontSize: 14, pointerEvents: 'none', fontFamily: T.font, userSelect: 'none' }}>$</span>
       <input
         {...rest}
         type="text"
@@ -1091,7 +1091,7 @@ function MontoInput({ value, onChange, name, style: extraStyle, placeholder = '0
 
 function FieldLabel({ children }) {
   return (
-    <label style={{ fontSize: 9, fontFamily: T.mono, fontWeight: 400, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999', display: 'block', marginBottom: 7 }}>
+    <label style={{ fontSize: 13, fontWeight: 600, fontFamily: T.font, color: '#555', display: 'block', marginBottom: 7 }}>
       {children}
     </label>
   )
@@ -1099,7 +1099,7 @@ function FieldLabel({ children }) {
 
 function SectionTitle({ children }) {
   return (
-    <p style={{ margin: '0 0 16px', fontSize: 10, fontFamily: T.mono, fontWeight: 400, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray3, borderBottom: `1px solid ${T.gray1}`, paddingBottom: 8 }}>
+    <p style={{ margin: '0 0 16px', fontSize: 12, fontFamily: T.mono, fontWeight: 400, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, borderBottom: `1px solid ${T.gray1}`, paddingBottom: 8 }}>
       {children}
     </p>
   )
@@ -1409,34 +1409,34 @@ function CanvasFirma({ pendiente, onGuardar, onCancelar, guardando, error }) {
       <div style={{ flex: 1, overflowY: 'auto', padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
 
         <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 10, padding: '14px 16px' }}>
-          <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>Confirmás la atención de</div>
+          <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>Confirmás la atención de</div>
           <div style={{ fontFamily: T.font, fontSize: 17, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
             {(pendiente?.pacienteNombre || '') + ' ' + (pendiente?.pacienteApellido || '')}
           </div>
           <div style={{ display: 'flex', gap: 16, marginTop: 10, flexWrap: 'wrap' }}>
             {pendiente?.fecha && (
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray4 }}>Fecha</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Fecha</div>
                 <div style={{ fontFamily: T.font, fontSize: 13, color: T.black }}>{pendiente.fecha}</div>
               </div>
             )}
             {montoFmt && (
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray4 }}>Monto</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Monto</div>
                 <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>{montoFmt}</div>
               </div>
             )}
           </div>
           {pendiente?.descripcion && (
             <div style={{ marginTop: 10 }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray4, marginBottom: 4 }}>Descripción</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 4 }}>Descripción</div>
               <div style={{ fontFamily: T.font, fontSize: 13, color: T.gray4, lineHeight: 1.5 }}>{pendiente.descripcion}</div>
             </div>
           )}
         </div>
 
         <div>
-          <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>Firmá acá abajo</div>
+          <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>Firmá acá abajo</div>
           <div ref={wrapRef} style={{ width: '100%', height: 240, background: T.white, border: `1.5px solid ${T.gray1}`, borderRadius: 10, overflow: 'hidden', touchAction: 'none', position: 'relative' }}>
             <canvas
               ref={canvasRef}
@@ -1445,13 +1445,13 @@ function CanvasFirma({ pendiente, onGuardar, onCancelar, guardando, error }) {
               style={{ display: 'block', cursor: 'crosshair', touchAction: 'none' }}
             />
             {vacio && (
-              <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray5 }}>
+              <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
                 Trazá tu firma con el dedo
               </div>
             )}
           </div>
           <div style={{ marginTop: 8, display: 'flex', justifyContent: 'flex-end' }}>
-            <button type="button" onClick={limpiar} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: T.mono, fontSize: 10, letterSpacing: '0.1em', color: T.gray4, padding: 4 }}>
+            <button type="button" onClick={limpiar} style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, padding: 4 }}>
               Borrar y volver a firmar
             </button>
           </div>
@@ -1526,7 +1526,7 @@ function FirmaPendienteOverlay({ apiFetch }) {
     <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: T.gray2, display: 'flex', flexDirection: 'column' }}>
       <div style={{ padding: '14px 18px', background: T.black, color: T.white, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
         <div>
-          <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Firma del paciente</div>
+          <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Firma del paciente</div>
           <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginTop: 2 }}>holaDoc</div>
         </div>
       </div>
@@ -1550,7 +1550,7 @@ function FirmaImg({ apiFetch, consultaId, refreshKey, style }) {
     })
     return () => { cancelado = true; if (url) URL.revokeObjectURL(url) }
   }, [apiFetch, consultaId, refreshKey])
-  if (!src) return <div style={{ ...style, background: T.gray2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 9, color: T.gray5 }}>…</div>
+  if (!src) return <div style={{ ...style, background: T.gray2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 12, color: T.gray5 }}>…</div>
   return <img src={src} alt="firma" style={style} />
 }
 
@@ -1594,7 +1594,7 @@ function EsperandoFirmaModal({ apiFetch, consultaId, onCerrar, onFirmada }) {
           Pasale el celular al paciente. Cuando abra holaDoc en su pantalla va a aparecer el espacio para firmar.
         </div>
         {estado?.solicitada === false && !estado?.firmada && (
-          <div style={{ marginTop: 14, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.1em', color: T.red }}>
+          <div style={{ marginTop: 14, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.red }}>
             La solicitud ya no está activa
           </div>
         )}
@@ -1612,7 +1612,7 @@ function TableHead({ cols, extraCol = true, gap = 0 }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: `${cols.map(c => c.w || '1fr').join(' ')}${extraCol ? ' 40px' : ''}`, columnGap: gap, padding: '0 24px', height: 40, alignItems: 'center', borderBottom: `1px solid ${T.gray1}`, flexShrink: 0 }}>
       {cols.map(c => (
-        <span key={c.label} style={{ fontSize: 10, fontFamily: T.mono, fontWeight: 400, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray3, textAlign: c.align ?? 'left' }}>{c.label}</span>
+        <span key={c.label} style={{ fontSize: 12, fontFamily: T.mono, fontWeight: 400, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, textAlign: c.align ?? 'left' }}>{c.label}</span>
       ))}
       {extraCol && <span />}
     </div>
@@ -1806,9 +1806,8 @@ function VistaLogin({ onLogin }) {
     boxSizing: 'border-box',
   }
   const labelStyle = {
-    display: 'block', fontFamily: T.mono, fontSize: 9.5,
-    letterSpacing: '0.15em', textTransform: 'uppercase',
-    color: T.gray3, marginBottom: 7,
+    display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600,
+    color: '#555', marginBottom: 7,
   }
 
   const abrirLogin    = () => { setModo('login');    setError(null) }
@@ -1931,7 +1930,7 @@ function VistaLogin({ onLogin }) {
       <section style={{ padding: isMobile ? '48px 20px 60px' : '80px 40px 100px', background: T.white }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1.05fr 1fr', gap: isMobile ? 44 : 64, alignItems: 'start' }}>
           <div style={{ animation: 'soFadeUp 0.45s ease' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '5px 12px', fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, marginBottom: 18 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '5px 12px', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 18 }}>
               <span style={{ width: 5, height: 5, borderRadius: '50%', background: T.black, animation: 'soPulse 2s ease infinite' }} />
               Gestión clínica · Simple
             </div>
@@ -1953,7 +1952,7 @@ function VistaLogin({ onLogin }) {
                 Ver cómo funciona ↓
               </a>
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: isMobile ? 12 : 24, marginTop: 28, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray5 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: isMobile ? 12 : 24, marginTop: 28, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
               <span>· Sin tarjeta de crédito</span>
               <span>· Cancelás cuando quieras</span>
             </div>
@@ -1991,7 +1990,7 @@ function VistaLogin({ onLogin }) {
                   boxShadow: '0 20px 50px rgba(0,0,0,0.16), 0 4px 10px rgba(0,0,0,0.08)',
                   border: `1px solid ${T.gray1}`,
                 }} />
-              <div style={{ marginTop: 12, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray4, textAlign: 'center' }}>
+              <div style={{ marginTop: 12, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, textAlign: 'center' }}>
                 Trazá líneas y medí ángulos sobre tus estudios
               </div>
             </div>
@@ -2003,7 +2002,7 @@ function VistaLogin({ onLogin }) {
       <section id="features" style={{ background: T.gray2, padding: isMobile ? '60px 20px' : '100px 40px', borderTop: `1px solid ${T.gray1}`, borderBottom: `1px solid ${T.gray1}` }}>
         <div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Funcionalidades</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Funcionalidades</div>
             <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Más motivos para elegir HolaDoc</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, 1fr)', gap: 20 }}>
@@ -2026,7 +2025,7 @@ function VistaLogin({ onLogin }) {
       <section style={{ background: T.white, padding: isMobile ? '60px 20px' : '100px 40px' }}>
         <div style={{ maxWidth: 1080, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 48 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Empezar</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Empezar</div>
             <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Cómo funciona</h2>
             <p style={{ margin: '14px auto 0', fontSize: isMobile ? 14.5 : 16, lineHeight: 1.6, color: T.gray4, maxWidth: 560 }}>
               Hay dos formas de arrancar con HolaDoc — elegí la que te venga mejor.
@@ -2038,7 +2037,7 @@ function VistaLogin({ onLogin }) {
             {/* Track A — Demo sin costo */}
             <div style={{ background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 18, padding: isMobile ? '28px 24px' : '32px 28px', display: 'flex', flexDirection: 'column', gap: 20 }}>
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>
+                <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>
                   Sin costo · Sin tarjeta
                 </div>
                 <div style={{ fontSize: isMobile ? 20 : 22, fontWeight: 800, letterSpacing: '-0.02em', color: T.black }}>
@@ -2072,7 +2071,7 @@ function VistaLogin({ onLogin }) {
             {/* Track B — Suscripción */}
             <div style={{ background: T.black, border: `1px solid ${T.black}`, borderRadius: 18, padding: isMobile ? '28px 24px' : '32px 28px', display: 'flex', flexDirection: 'column', gap: 20, color: T.white }}>
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#a3a3a3', marginBottom: 8 }}>
+                <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#a3a3a3', marginBottom: 8 }}>
                   Con suscripción
                 </div>
                 <div style={{ fontSize: isMobile ? 20 : 22, fontWeight: 800, letterSpacing: '-0.02em', color: T.white }}>
@@ -2114,7 +2113,7 @@ function VistaLogin({ onLogin }) {
       <section id="precio" style={{ background: T.gray2, padding: isMobile ? '60px 20px' : '100px 40px', borderTop: `1px solid ${T.gray1}` }}>
         <div style={{ maxWidth: 640, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Precio</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Precio</div>
             <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Un plan, todo incluido</h2>
             <p style={{ margin: '14px auto 0', fontSize: isMobile ? 14.5 : 16, lineHeight: 1.6, color: T.gray4, maxWidth: 480 }}>
               Sin niveles ni funcionalidades bloqueadas. Todo lo que ves en HolaDoc lo tenés desde el primer día.
@@ -2133,14 +2132,14 @@ function VistaLogin({ onLogin }) {
                 <button onClick={() => setPlanAnual(true)}
                   style={{ background: planAnual ? T.black : 'transparent', color: planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '8px 18px', fontFamily: T.font, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                   Anual
-                  <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 10, fontWeight: 800, padding: '2px 6px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
+                  <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 12, fontWeight: 800, padding: '2px 6px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
                 </button>
               </div>
             </div>
 
             {/* Precio */}
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray5 }}>Plan HolaDoc completo</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>Plan HolaDoc completo</div>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, marginTop: 14 }}>
                 <span style={{ fontSize: isMobile ? 26 : 30, fontWeight: 700, color: T.gray4, letterSpacing: '-0.02em' }}>$</span>
                 <span style={{ fontSize: isMobile ? 52 : 64, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, color: T.black }}>
@@ -2150,7 +2149,7 @@ function VistaLogin({ onLogin }) {
               <div style={{ fontSize: 13.5, color: T.gray4, marginTop: 6 }}>
                 por mes
               </div>
-              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray5, minHeight: 16 }}>
+              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, minHeight: 16 }}>
                 {planAnual && (
                   <span>Pagás ${fmtPrecio(PLAN_ANUAL_TOTAL)} una vez y te olvidás por el resto del año</span>
                 )}
@@ -2199,7 +2198,7 @@ function VistaLogin({ onLogin }) {
       <section style={{ background: T.white, padding: isMobile ? '60px 20px' : '100px 40px', borderTop: `1px solid ${T.gray1}` }}>
         <div style={{ maxWidth: 780, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Dudas</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Dudas</div>
             <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Preguntas frecuentes</h2>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -2337,19 +2336,19 @@ function VistaLogin({ onLogin }) {
                     seteado con la opción que el usuario eligió en el pricing card; puede cambiarla
                     directo desde acá sin volver arriba. */}
                 <div style={{ padding: '16px', marginBottom: 18, background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 12 }}>
-                  <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray5, textAlign: 'center', marginBottom: 12 }}>
+                  <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, textAlign: 'center', marginBottom: 12 }}>
                     Plan seleccionado
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
                     <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: 3, display: 'inline-flex', gap: 2 }}>
                       <button type="button" onClick={() => setPlanAnual(false)}
-                        style={{ background: !planAnual ? T.black : 'transparent', color: !planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s' }}>
+                        style={{ background: !planAnual ? T.black : 'transparent', color: !planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s' }}>
                         Mensual
                       </button>
                       <button type="button" onClick={() => setPlanAnual(true)}
-                        style={{ background: planAnual ? T.black : 'transparent', color: planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 11.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        style={{ background: planAnual ? T.black : 'transparent', color: planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                         Anual
-                        <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
+                        <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 12, fontWeight: 800, padding: '1px 5px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
                       </button>
                     </div>
                   </div>
@@ -2362,7 +2361,7 @@ function VistaLogin({ onLogin }) {
                       <span style={{ fontSize: 12, color: T.gray4 }}>/mes</span>
                     </div>
                     {planAnual && (
-                      <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.14em', textTransform: 'uppercase', color: T.gray5, marginTop: 6 }}>
+                      <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, marginTop: 6 }}>
                         Pago único de ${fmtPrecio(PLAN_ANUAL_TOTAL)} al año
                       </div>
                     )}
@@ -2413,7 +2412,7 @@ function VistaLogin({ onLogin }) {
                     <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#fbbc05"/>
                     <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#ea4335"/>
                   </svg>
-                  <div style={{ fontSize: 11.5, color: T.gray4, lineHeight: 1.55 }}>
+                  <div style={{ fontSize: 12, color: T.gray4, lineHeight: 1.55 }}>
                     <strong style={{ color: T.black, fontWeight: 700 }}>HolaDoc funciona solo con cuentas de Google.</strong>{' '}
                     Usamos el ecosistema de Google (login sin contraseñas + sincronización con Google Calendar para tus turnos + acceso desde cualquier dispositivo) para que tengas la mejor experiencia posible sin recordar credenciales.
                   </div>
@@ -2542,7 +2541,7 @@ function VistaCompletarPerfil({ token, onLogin, onLogout }) {
   return (
     <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#fff' }}>
       <div style={{ marginBottom: 8 }}><Logo size={22} /></div>
-      <span style={{ fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray3, marginBottom: 48, fontFamily: T.mono }}>
+      <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 48, fontFamily: T.mono }}>
         Completar perfil profesional
       </span>
       <div style={{ width: 400 }}>
@@ -2560,7 +2559,7 @@ function VistaCompletarPerfil({ token, onLogin, onLogout }) {
               {cargando ? 'Guardando…' : 'Guardar y continuar'}
             </Btn>
           </div>
-          <button type="button" onClick={onLogout} style={{ background: 'none', border: 'none', fontSize: 11, color: '#999', cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'Inter, sans-serif', letterSpacing: '0.08em' }}>
+          <button type="button" onClick={onLogout} style={{ background: 'none', border: 'none', fontSize: 12, color: '#6b6b6b', cursor: 'pointer', textDecoration: 'underline', padding: 0, fontFamily: 'Inter, sans-serif', letterSpacing: '0.08em' }}>
             Cancelar
           </button>
         </form>
@@ -2583,7 +2582,7 @@ function DashRow({ label, value, alert, muted }) {
 function DashBlock({ title, children }) {
   return (
     <div style={{ background: T.white, borderRadius: 10, border: `1px solid ${T.gray1}`, padding: '14px 18px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-      <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray3, display: 'block', marginBottom: 8 }}>{title}</span>
+      <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, display: 'block', marginBottom: 8 }}>{title}</span>
       {children}
     </div>
   )
@@ -2592,9 +2591,9 @@ function DashBlock({ title, children }) {
 function DashStatCard({ label, value, sub, dark }) {
   return (
     <div style={{ flex: 1, background: dark ? T.black : T.white, borderRadius: 10, border: `1px solid ${dark ? T.black : T.gray1}`, padding: '14px 18px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', minWidth: 0 }}>
-      <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: dark ? 'rgba(255,255,255,0.55)' : T.gray4, display: 'block', marginBottom: 6 }}>{label}</span>
+      <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: dark ? 'rgba(255,255,255,0.55)' : T.gray4, display: 'block', marginBottom: 6 }}>{label}</span>
       <span style={{ fontFamily: T.font, fontSize: 28, fontWeight: 700, letterSpacing: '-0.03em', color: dark ? T.white : T.black, lineHeight: 1, display: 'block' }}>{value ?? '—'}</span>
-      {sub && <span style={{ fontFamily: T.mono, fontSize: 9, color: dark ? 'rgba(255,255,255,0.45)' : T.gray5, letterSpacing: '0.08em', marginTop: 4, display: 'block' }}>{sub}</span>}
+      {sub && <span style={{ fontFamily: T.mono, fontSize: 12, color: dark ? 'rgba(255,255,255,0.45)' : T.gray5, letterSpacing: '0.08em', marginTop: 4, display: 'block' }}>{sub}</span>}
     </div>
   )
 }
@@ -2603,8 +2602,8 @@ function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 meses', 
   if (!datos || datos.length === 0) {
     return (
       <div style={{ background: T.white, borderRadius: 10, border: `1px solid ${T.gray1}`, padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-        <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4, display: 'block', marginBottom: 12 }}>{titulo}</span>
-        <div style={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, color: T.gray4, fontFamily: T.font }}>Sin datos</div>
+        <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, display: 'block', marginBottom: 12 }}>{titulo}</span>
+        <div style={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: T.gray4, fontFamily: T.font }}>Sin datos</div>
       </div>
     )
   }
@@ -2634,7 +2633,7 @@ function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 meses', 
   return (
     <div style={{ background: T.white, borderRadius: 10, border: `1px solid ${T.gray1}`, padding: '16px 20px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14, gap: 8, flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4 }}>{titulo}</span>
+        <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>{titulo}</span>
         <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray5 }}>{resumenLabel}: <span style={{ color: T.black, fontWeight: 600 }}>{fmtFull(resumenValor)}</span></span>
       </div>
       <div style={{ display: 'flex', height: 140, gap: isMobile ? 4 : 8 }}>
@@ -2648,8 +2647,8 @@ function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 meses', 
                      style={{ width: '100%', height: `${Math.max(h, v > 0 ? 2 : 0)}%`, background: T.black, borderRadius: '3px 3px 0 0', transition: 'height 0.3s' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, marginTop: 6 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, lineHeight: 1 }}>{MESES_LETRA[d.mes-1]}</span>
-                {!isMobile && <span style={{ fontFamily: T.mono, fontSize: 8, color: T.gray3, lineHeight: 1 }}>{fmtCorto(v)}</span>}
+                <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, lineHeight: 1 }}>{MESES_LETRA[d.mes-1]}</span>
+                {!isMobile && <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray3, lineHeight: 1 }}>{fmtCorto(v)}</span>}
               </div>
             </div>
           )
@@ -2750,7 +2749,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
             Esto es lo que tenés hoy.
           </div>
         </div>
-        <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.2em', color: T.gray4, textTransform: 'uppercase', marginTop: 8 }}>
+        <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, textTransform: 'uppercase', marginTop: 8 }}>
           {fechaHoyStr}
         </span>
       </div>
@@ -2760,10 +2759,10 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
         {/* ── Card negro grande: TU AGENDA DE HOY ── */}
         <div style={{ background: T.black, borderRadius: 16, padding: isMobile ? '18px 16px' : '24px 28px', boxShadow: '0 6px 30px rgba(0,0,0,0.14)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
-            <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)' }}>
               Tu agenda de <span style={{ color: T.white, fontWeight: 700 }}>hoy</span>
             </span>
-            <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', color: 'rgba(255,255,255,0.55)' }}>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: 'rgba(255,255,255,0.55)' }}>
               {turnosHoy.length} turnos · próximo {proximoTexto}
             </span>
           </div>
@@ -2810,7 +2809,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
                       )}
                     </div>
                     <span style={{
-                      fontFamily: T.mono, fontSize: 9.5, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase',
+                      fontFamily: T.mono, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
                       background: esProximo ? T.black : estadoBg,
                       color: esProximo ? T.white : estadoColor,
                       border: esProximo ? 'none' : `1px solid ${estadoColor}30`,
@@ -2844,7 +2843,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
                   <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 3 }}>
                     Enviá un recordatorio a tu paciente
                   </div>
-                  <div style={{ fontFamily: T.mono, fontSize: 8, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray3, marginTop: 6 }}>
+                  <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginTop: 6 }}>
                     Próximos 7 días · independiente del mes
                   </div>
                 </div>
@@ -2866,7 +2865,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
                   {(() => {
                     const entries = Object.entries(dash.pendientesOsNombres ?? {}).sort((a, b) => b[1] - a[1])
                     return (<>
-                      <div style={{ fontFamily: T.mono, fontSize: '0.52rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#bbb', marginBottom: entries.length > 0 ? '0.85rem' : 0 }}>
+                      <div style={{ fontFamily: T.mono, fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b6b6b', marginBottom: entries.length > 0 ? '0.85rem' : 0 }}>
                         Total histórico · independiente del mes
                       </div>
                       {entries.length > 0 && (
@@ -2887,7 +2886,7 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
                     </>)
                   })()}
                 </div>
-                <span style={{ color: '#ccc', fontSize: '1.3rem', marginTop: '0.2rem', flexShrink: 0 }}>→</span>
+                <span style={{ color: '#6b6b6b', fontSize: '1.3rem', marginTop: '0.2rem', flexShrink: 0 }}>→</span>
               </button>
             )}
           </div>
@@ -2896,10 +2895,10 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
         {/* ── Widget del mes: selector + 4 KPIs ── */}
         <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 20, overflow: 'hidden' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.35rem 1.75rem', borderBottom: `1px solid #f0f0ec` }}>
-            <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray4 }}>Tu mes</span>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Tu mes</span>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '4px 6px', background: '#fafafa' }}>
               <button onClick={prevMes} style={{ all: 'unset', cursor: 'pointer', width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.gray4, fontFamily: T.mono, fontSize: 14 }}>‹</button>
-              <span style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 500, letterSpacing: '0.06em', padding: '0 8px', color: T.black, minWidth: 88, textAlign: 'center', textTransform: 'uppercase' }}>
+              <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', padding: '0 8px', color: T.black, minWidth: 88, textAlign: 'center', textTransform: 'uppercase' }}>
                 {new Date(mesSel.año, mesSel.mes - 1, 1).toLocaleDateString('es-AR', { month: 'short' })} {mesSel.año}
               </span>
               <button onClick={nextMes} disabled={esMesActual} style={{ all: 'unset', cursor: esMesActual ? 'default' : 'pointer', width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: esMesActual ? T.gray2 : T.gray4, fontFamily: T.mono, fontSize: 14 }}>›</button>
@@ -2907,35 +2906,35 @@ function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) 
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', padding: isMobile ? '1.25rem' : '1.5rem 1.75rem', gap: isMobile ? '1.25rem' : 0 }}>
             <div style={{ padding: isMobile ? 0 : '0 1.5rem 0 0', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Ingresos</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Ingresos</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
                 <span style={{ fontFamily: T.font, fontSize: 18, fontWeight: 300, color: T.gray3, letterSpacing: '-0.02em', lineHeight: 1 }}>$</span>
                 <span style={{ fontFamily: T.font, fontSize: 32, fontWeight: 800, color: T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
                   {(cargando || cargandoMes) ? '—' : fmtPesos(dash?.facturadoMes || 0).replace('$', '').trim()}
                 </span>
               </div>
-              <span style={{ fontFamily: T.font, fontSize: 11, color: '#16a34a', fontWeight: 700, marginTop: 6, display: 'inline-block' }}>↑ vs {mesAnteriorNombre}</span>
+              <span style={{ fontFamily: T.font, fontSize: 12, color: '#16a34a', fontWeight: 700, marginTop: 6, display: 'inline-block' }}>↑ vs {mesAnteriorNombre}</span>
             </div>
             <div style={{ padding: isMobile ? 0 : '0 1.5rem', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Consultas</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Consultas</div>
               <div style={{ fontFamily: T.font, fontSize: 32, fontWeight: 800, color: T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 {(cargando || cargandoMes) ? '—' : (dash?.consultasMes ?? 0)}
               </div>
-              <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, marginTop: 6, display: 'inline-block' }}>este mes</span>
+              <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 6, display: 'inline-block' }}>este mes</span>
             </div>
             <div style={{ padding: isMobile ? 0 : '0 1.5rem', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Promedio x día</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Promedio x día</div>
               <div style={{ fontFamily: T.font, fontSize: 32, fontWeight: 800, color: T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 {(cargando || cargandoMes) ? '—' : (dash?.promedioConsultasPorDia != null ? dash.promedioConsultasPorDia.toFixed(1).replace('.', ',') : '—')}
               </div>
-              <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, marginTop: 6, display: 'inline-block' }}>consultas</span>
+              <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 6, display: 'inline-block' }}>consultas</span>
             </div>
             <div style={{ padding: isMobile ? 0 : '0 0 0 1.5rem' }}>
-              <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Pacientes</div>
+              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Pacientes</div>
               <div style={{ fontFamily: T.font, fontSize: 32, fontWeight: 800, color: T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 {(cargando || cargandoMes) ? '—' : (dash?.pacientesTotal ?? 0)}
               </div>
-              <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, marginTop: 6, display: 'inline-block' }}>activos</span>
+              <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 6, display: 'inline-block' }}>activos</span>
             </div>
           </div>
         </div>
@@ -2951,7 +2950,7 @@ function VistaPlaceholder({ titulo }) {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
       <span style={{ fontFamily: T.font, fontSize: 18, fontWeight: 600, letterSpacing: '-0.02em', color: T.black }}>{titulo}</span>
-      <span style={{ fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.mono }}>Próximamente</span>
+      <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.mono }}>Próximamente</span>
     </div>
   )
 }
@@ -3029,7 +3028,7 @@ function VistaMiCuenta({ apiFetch }) {
   }
 
   const card  = { background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 12, padding: isMobile ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 10 }
-  const label = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray5 }
+  const label = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }
   const texto = { fontFamily: T.font, fontSize: 14, color: T.gray4, lineHeight: 1.55 }
   const PLANES = { MENSUAL: 'Plan mensual', ANUAL: 'Plan anual' }
 
@@ -3134,7 +3133,7 @@ function PanelSolicitarBaja({ apiFetch, cantidadPacientes, onCerrar, onSolicitad
   }
 
   const paso  = { display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 18, borderBottom: `1px solid ${T.gray1}` }
-  const num   = { fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray5 }
+  const num   = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }
   const texto = { fontFamily: T.font, fontSize: 13.5, color: T.gray4, lineHeight: 1.55 }
 
   return (
@@ -3251,7 +3250,7 @@ function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
                   borderRadius: 100,
                   background: active ? T.black : T.gray1,
                   color:      active ? T.white : T.gray4,
-                  fontFamily: T.font, fontSize: 11, fontWeight: 700,
+                  fontFamily: T.font, fontSize: 12, fontWeight: 700,
                 }}>
                   {count}
                 </span>
@@ -3424,7 +3423,7 @@ function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panelTitulo,
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : filtrados.length === 0 ? (
             <div style={{ background: T.white, borderRadius: 14, border: `1px solid ${T.gray1}`, padding: '48px 24px', textAlign: 'center', fontSize: 12, color: T.gray4, fontFamily: T.font }}>{msgEmpty}</div>
           ) : (
@@ -3546,9 +3545,9 @@ function PacientePicker({ pacientes, value, onChange, placeholder = 'Buscar por 
 }
 
 function EmptyOrError({ cargando, error, empty, msg }) {
-  if (cargando) return <div style={{ padding: '3rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+  if (cargando) return <div style={{ padding: '3rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
   if (error)    return <div style={{ padding: '2rem 24px', fontSize: 13, color: T.red, fontFamily: T.font }}>{error}</div>
-  if (empty)    return <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{msg}</div>
+  if (empty)    return <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{msg}</div>
   return null
 }
 
@@ -3622,7 +3621,7 @@ function VistaNuevoPaciente({ apiFetch, onVolver, onCreado }) {
       {/* ── Form body ── */}
       <div style={{ flex: 1, overflowY: 'auto' }}>
         <form id="form-nuevo-paciente" onSubmit={handleCrear} style={{ maxWidth: 760, margin: '0 auto', padding: '2rem' }}>
-          <p style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', marginBottom: '1.5rem' }}>
+          <p style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', marginBottom: '1.5rem' }}>
             <span style={{ color: '#d97742' }}>*</span> Campo obligatorio
           </p>
           <PacienteFormFields
@@ -3695,7 +3694,7 @@ function VistaEditarPaciente({ apiFetch, id, onVolver, onGuardado }) {
   }
 
   if (cargando) return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 11, color: T.gray4, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: T.mono, fontSize: 12, color: T.gray4, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
       Cargando…
     </div>
   )
@@ -3726,7 +3725,7 @@ function VistaEditarPaciente({ apiFetch, id, onVolver, onGuardado }) {
       {/* ── Form body ── */}
       <div style={{ flex: 1, overflowY: 'auto' }}>
         <form id="form-editar-paciente" onSubmit={handleGuardar} style={{ maxWidth: 760, margin: '0 auto', padding: '2rem' }}>
-          <p style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', marginBottom: '1.5rem' }}>
+          <p style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', marginBottom: '1.5rem' }}>
             <span style={{ color: '#d97742' }}>*</span> Campo obligatorio
           </p>
           <PacienteFormFields
@@ -3777,7 +3776,7 @@ function StatCard({ label, value, sub, inverted = false, pct = null, trend = nul
       boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
       ...styleProp,
     }}>
-      <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: inverted ? 'rgba(255,255,255,0.45)' : T.gray3 }}>
+      <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: inverted ? 'rgba(255,255,255,0.45)' : T.gray3 }}>
         {label}
       </span>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
@@ -3797,21 +3796,21 @@ function StatCard({ label, value, sub, inverted = false, pct = null, trend = nul
       </div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         {sub
-          ? <span style={{ fontFamily: T.mono, fontSize: 9, color: inverted ? 'rgba(255,255,255,0.35)' : T.gray3, letterSpacing: '0.08em' }}>{sub}</span>
+          ? <span style={{ fontFamily: T.mono, fontSize: 12, color: inverted ? 'rgba(255,255,255,0.35)' : T.gray3, letterSpacing: '0.08em' }}>{sub}</span>
           : <span />
         }
         {bottomRight && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-            <span style={{ fontFamily: T.mono, fontSize: 8, letterSpacing: '0.12em', textTransform: 'uppercase', color: inverted ? 'rgba(255,255,255,0.4)' : T.gray3 }}>{bottomRightLabel ?? 'balance'}</span>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: inverted ? 'rgba(255,255,255,0.4)' : T.gray3 }}>{bottomRightLabel ?? 'balance'}</span>
             <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, letterSpacing: '-0.02em', color: inverted ? T.white : T.black }}>{bottomRight}</span>
           </div>
         )}
         {pendienteInfo && pendienteInfo.count > 0 && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontFamily: T.mono, fontSize: 9, color: 'rgba(255,255,255,0.6)', borderLeft: '2px solid #f59e0b', paddingLeft: 6, fontWeight: 600 }}>
+            <span style={{ fontFamily: T.mono, fontSize: 12, color: 'rgba(255,255,255,0.6)', borderLeft: '2px solid #f59e0b', paddingLeft: 6, fontWeight: 600 }}>
               {pendienteInfo.count} pendiente{pendienteInfo.count !== 1 ? 's' : ''}
             </span>
-            <button onClick={pendienteInfo.onVer} style={{ fontFamily: T.mono, fontSize: 8, letterSpacing: '0.1em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.15)', color: T.white, border: '1px solid rgba(255,255,255,0.25)', borderRadius: 20, padding: '3px 8px', cursor: 'pointer' }}>
+            <button onClick={pendienteInfo.onVer} style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', background: 'rgba(255,255,255,0.15)', color: T.white, border: '1px solid rgba(255,255,255,0.25)', borderRadius: 20, padding: '3px 8px', cursor: 'pointer' }}>
               Ver
             </button>
           </div>
@@ -3836,7 +3835,7 @@ function StatCard({ label, value, sub, inverted = false, pct = null, trend = nul
               >
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: T.font, fontSize: 12, color: acc ?? (inverted ? 'rgba(255,255,255,0.6)' : T.gray4) }}>
                   {d.highlight && (
-                    <span aria-hidden style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, borderRadius: '50%', background: acc, color: T.black, fontFamily: T.font, fontSize: 10, fontWeight: 700, lineHeight: 1 }}>!</span>
+                    <span aria-hidden style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, borderRadius: '50%', background: acc, color: T.black, fontFamily: T.font, fontSize: 12, fontWeight: 700, lineHeight: 1 }}>!</span>
                   )}
                   {d.label}
                   {clickable && <span aria-hidden style={{ fontFamily: T.font, fontSize: 12, marginLeft: 2, color: acc ?? (inverted ? 'rgba(255,255,255,0.5)' : T.gray4) }}>›</span>}
@@ -3852,7 +3851,7 @@ function StatCard({ label, value, sub, inverted = false, pct = null, trend = nul
           <button onClick={action.onClick}
             style={{
               width: '100%',
-              fontFamily: T.font, fontSize: 11, fontWeight: 700,
+              fontFamily: T.font, fontSize: 12, fontWeight: 700,
               letterSpacing: '0.06em', textTransform: 'uppercase',
               background: inverted ? T.white : T.black,
               color:      inverted ? T.black : T.white,
@@ -4009,16 +4008,16 @@ function ListaPacientes({ apiFetch, onDetalle, onNuevo }) {
             <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar por nombre o DNI…"
               style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 14, fontFamily: T.font, color: T.black, letterSpacing: '0.01em', width: '100%', paddingRight: 16 }} />
           </div>
-          {!isMobile && meta && <span style={{ fontFamily: T.mono, fontSize: 11, color: T.gray4, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>{meta.totalElements} pacientes</span>}
+          {!isMobile && meta && <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', whiteSpace: 'nowrap' }}>{meta.totalElements} pacientes</span>}
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : error ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, color: T.red, fontFamily: T.font }}>{error}</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, color: T.red, fontFamily: T.font }}>{error}</div>
           ) : pacientes.length === 0 ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{msgVacio}</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{msgVacio}</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {pacientes.map(p => <PacienteCard key={p.id} paciente={p} onClick={() => onDetalle(p.id)} onEliminar={() => cargar(buscar, 0)} apiFetch={apiFetch} />)}
@@ -4138,7 +4137,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           {p.dni && (
             <span style={{ fontFamily: T.font, fontSize: 12.5, color: T.gray4, letterSpacing: '0.01em' }}>
-              <span style={{ fontFamily: T.mono, fontSize: 10, color: T.gray3, letterSpacing: '0.1em', marginRight: 6 }}>DNI</span>
+              <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray3, letterSpacing: '0.08em', marginRight: 6 }}>DNI</span>
               <span style={{ fontFamily: T.mono, fontSize: 12, color: T.black, fontWeight: 500 }}>{p.dni}</span>
             </span>
           )}
@@ -4150,7 +4149,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
           <div>
             <span style={{
               display: 'inline-block',
-              fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase',
+              fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase',
               color: T.gray5, background: T.gray2,
               borderRadius: 6, padding: '3px 8px',
             }}>
@@ -4163,7 +4162,7 @@ function PacienteCard({ paciente: p, onClick, onEliminar, apiFetch }) {
       {/* Right: última visita + próximo turno */}
       {!isMobile && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 3, minWidth: 140, textAlign: 'right', marginRight: 12 }}>
-          <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.18em', textTransform: 'uppercase', color: T.gray4 }}>
+          <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
             Última visita
           </span>
           <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
@@ -4228,7 +4227,7 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.dni || '—'}</span>
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.telefono || '—'}</span>
       <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>{p.obrasSociales?.length > 0 ? `${p.obrasSociales[0].obraSocialNombre}${p.obrasSociales.length > 1 ? ` +${p.obrasSociales.length - 1}` : ''}` : '—'}</span>
-      <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray3, letterSpacing: '0.04em' }}>{fmtFecha(p.dateCreated)}</span>
+      <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray3, letterSpacing: '0.04em' }}>{fmtFecha(p.dateCreated)}</span>
       <button onClick={handleEliminar} onMouseEnter={e => { e.stopPropagation(); setHovT(true) }} onMouseLeave={() => setHovT(false)}
         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: hovT ? T.red : T.gray6, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.15s' }}>
         ✕
@@ -4389,9 +4388,9 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               esOdontologo && { key: 'odontograma', label: 'Odontograma' },
               { key: 'estudios',    label: 'Estudios', count: !cargandoAnal ? estudiosList.length : null },
             ].filter(Boolean).map(({ key, label, count }) => (
-              <button key={key} onClick={() => setTab(key)} style={{ padding: '12px 16px', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', border: 'none', borderBottom: tab === key ? `2px solid ${T.black}` : '2px solid transparent', background: 'none', color: tab === key ? T.black : T.gray5, cursor: 'pointer', fontFamily: T.font, fontWeight: tab === key ? 500 : 400, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button key={key} onClick={() => setTab(key)} style={{ padding: '12px 16px', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', border: 'none', borderBottom: tab === key ? `2px solid ${T.black}` : '2px solid transparent', background: 'none', color: tab === key ? T.black : T.gray5, cursor: 'pointer', fontFamily: T.font, fontWeight: tab === key ? 500 : 400, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
                 {label}
-                {count != null && <span style={{ fontSize: 10, color: tab === key ? T.gray4 : T.gray5 }}>({count})</span>}
+                {count != null && <span style={{ fontSize: 12, color: tab === key ? T.gray4 : T.gray5 }}>({count})</span>}
               </button>
             ))}
           </div>
@@ -4417,9 +4416,9 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
           {tab === 'estudios' && (
             <div style={{ padding: '16px', paddingBottom: 96 }}>
               {cargandoAnal ? (
-                <span style={{ fontSize: 11, color: T.gray5, fontFamily: T.font, display: 'block', padding: 16 }}>Cargando…</span>
+                <span style={{ fontSize: 12, color: T.gray5, fontFamily: T.font, display: 'block', padding: 16 }}>Cargando…</span>
               ) : estudiosList.length === 0 ? (
-                <span style={{ fontSize: 11, color: T.gray5, fontFamily: T.font, letterSpacing: '0.04em', display: 'block', padding: 16 }}>Sin estudios registrados</span>
+                <span style={{ fontSize: 12, color: T.gray5, fontFamily: T.font, letterSpacing: '0.04em', display: 'block', padding: 16 }}>Sin estudios registrados</span>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   {estudiosList.map(a => (
@@ -4439,7 +4438,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
         >
           <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, padding: 16 }}>
-              <span style={{ fontSize: 9, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.12em', color: T.gray5, display: 'block', marginBottom: 12 }}>Datos personales</span>
+              <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, display: 'block', marginBottom: 12 }}>Datos personales</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <DatoClinico label="DNI"          value={p.dni} />
                 <DatoClinico label="Nacimiento"   value={p.fechaNac ? fmtFecha(p.fechaNac) : null} />
@@ -4450,7 +4449,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               </div>
             </div>
             <div style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, padding: 16 }}>
-              <span style={{ fontSize: 9, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.12em', color: T.gray5, display: 'block', marginBottom: 12 }}>Datos clínicos</span>
+              <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, display: 'block', marginBottom: 12 }}>Datos clínicos</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 <DatoClinico label="Grupo sanguíneo" value={p.grupoSanguineo} />
                 <div style={{ display: 'flex', gap: 24 }}>
@@ -4463,7 +4462,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
                 <DatoClinico label="Antecedentes familiares" value={p.antecedentesFamiliares} truncate />
               </div>
             </div>
-            <span style={{ fontSize: 10, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.1em', color: T.gray5, textAlign: 'center' }}>
+            <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, textAlign: 'center' }}>
               Reg. {fmtFecha(p.dateCreated)} · {linkAccesos}
             </span>
           </div>
@@ -4514,7 +4513,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 3 }}>
                 {edad != null && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray5 }}>{edad} años</span>}
-                {edad != null && p.ocupacion && <span style={{ color: T.gray3, fontSize: 10 }}>·</span>}
+                {edad != null && p.ocupacion && <span style={{ color: T.gray3, fontSize: 12 }}>·</span>}
                 {p.ocupacion && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray5, fontStyle: 'italic', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.ocupacion}</span>}
               </div>
             </div>
@@ -4579,7 +4578,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
 
           {/* footer */}
           <div style={{ padding: '12px 20px', borderTop: `1px solid ${T.gray1}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-            <span style={{ fontSize: 10, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.1em', color: T.gray5 }}>
+            <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5 }}>
               Reg. {fmtFecha(p.dateCreated)} · {linkAccesos}
             </span>
             <Btn variant="outline" size="sm" onClick={() => onEditarPaciente?.()}>Editar paciente</Btn>
@@ -4601,7 +4600,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               ].filter(Boolean).map(({ key, label, count }) => (
                 <button key={key} onClick={() => setTab(key)} style={{ padding: '16px 0', marginRight: 28, fontSize: 14, fontWeight: 600, border: 'none', borderBottom: tab === key ? `2px solid ${T.black}` : '2px solid transparent', background: 'none', color: tab === key ? T.black : T.gray3, cursor: 'pointer', fontFamily: T.font, marginBottom: -1, display: 'flex', alignItems: 'center', gap: 6 }}>
                   {label}
-                  {count != null && <span style={{ fontFamily: T.mono, fontSize: 11, color: T.gray5 }}>{count}</span>}
+                  {count != null && <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray5 }}>{count}</span>}
                 </button>
               ))}
             </div>
@@ -4626,9 +4625,9 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               {tab === 'estudios' && (
                 <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
                   {cargandoAnal ? (
-                    <span style={{ fontSize: 11, color: T.gray5, fontFamily: T.font }}>Cargando…</span>
+                    <span style={{ fontSize: 12, color: T.gray5, fontFamily: T.font }}>Cargando…</span>
                   ) : estudiosList.length === 0 ? (
-                    <span style={{ fontSize: 11, color: T.gray5, fontFamily: T.font, letterSpacing: '0.04em' }}>Sin estudios registrados</span>
+                    <span style={{ fontSize: 12, color: T.gray5, fontFamily: T.font, letterSpacing: '0.04em' }}>Sin estudios registrados</span>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                       {estudiosList.map(a => (
@@ -4664,7 +4663,7 @@ function FormSection({ titulo, children }) {
 function Campo({ label, value }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: 10, fontFamily: T.font, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray3 }}>{label}</span>
+      <span style={{ fontSize: 12, fontFamily: T.font, fontWeight: 500, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3 }}>{label}</span>
       <span style={{ fontSize: 13, color: T.black, fontFamily: T.font }}>{value || '—'}</span>
     </div>
   )
@@ -4985,8 +4984,8 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
 
   // Estilos del formulario — coinciden con el diseño del mockup
   const fCard    = { background: T.white, borderRadius: 16, border: '1px solid #e0e0dc', boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '1.75rem', marginBottom: '1.25rem' }
-  const fSecLbl  = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#999', marginBottom: '1.5rem', display: 'block' }
-  const fLbl     = { display: 'block', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999', marginBottom: 7 }
+  const fSecLbl  = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b', marginBottom: '1.5rem', display: 'block' }
+  const fLbl     = { display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555', marginBottom: 7 }
   const fInp     = { width: '100%', padding: '13px 16px', border: '1px solid #e0e0dc', borderRadius: 10, fontFamily: T.font, fontSize: 15, background: T.white, outline: 'none', color: T.black, boxSizing: 'border-box', transition: 'border-color .15s' }
   const fSel     = { ...fInp, cursor: 'pointer', appearance: 'none' }
   const fDivider = { height: 1, background: '#f0f0ec', margin: '1.25rem 0' }
@@ -5052,12 +5051,12 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontFamily: T.font, fontSize: '1rem', fontWeight: 700, color: T.white }}>{p.apellido}, {p.nombre}</div>
-                <div style={{ fontFamily: T.font, fontSize: '0.75rem', color: T.gray3, marginTop: 2 }}>
+                <div style={{ fontFamily: T.font, fontSize: '0.75rem', color: '#b0b0b0', marginTop: 2 }}>
                   {[p.fechaNac && (() => { const e = new Date().getFullYear() - new Date(p.fechaNac).getFullYear(); return `${e} años` })(), p.obrasSociales?.[0]?.obraSocialNombre, p.grupoSanguineo].filter(Boolean).join(' · ')}
                 </div>
               </div>
               {p.alergias && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(224,90,74,.18)', color: '#e0705a', fontSize: '0.72rem', fontWeight: 600, padding: '0.3rem 0.75rem', borderRadius: 100, flexShrink: 0, fontFamily: T.font }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(224,90,74,.18)', color: '#e0705a', fontSize: '0.75rem', fontWeight: 600, padding: '0.3rem 0.75rem', borderRadius: 100, flexShrink: 0, fontFamily: T.font }}>
                   ⚠ Alérgico a {p.alergias}
                 </div>
               )}
@@ -5094,7 +5093,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
               <Input value={form.motivo} onChange={e => setForm(f => ({ ...f, motivo: e.target.value }))}
                 placeholder="Ej: Dolor de muela, Control, Limpieza, Extracción..."
                 style={{}} />
-              <div style={{ fontSize: '0.72rem', color: T.gray5, marginTop: 6, fontFamily: T.font }}>
+              <div style={{ fontSize: '0.75rem', color: T.gray5, marginTop: 6, fontFamily: T.font }}>
                 Razón por la que viene el paciente. Se mostrará como título en la historia clínica.
               </div>
             </div>
@@ -5113,13 +5112,13 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
               {(archivosExist.length > 0 || archivos.length > 0) && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
                   {archivosExist.map(arch => (
-                    <span key={arch.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 10px', border: `1px solid ${T.gray1}`, borderRadius: 8, fontSize: 10, fontFamily: T.font, color: T.gray4, background: T.white }}>
+                    <span key={arch.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 10px', border: `1px solid ${T.gray1}`, borderRadius: 8, fontSize: 12, fontFamily: T.font, color: T.gray4, background: T.white }}>
                       📎 {arch.nombre}
                       <button type="button" onClick={() => handleEliminarArchivoExist(arch.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '0 0 0 2px', color: '#c00', lineHeight: 1, fontSize: 14, display: 'flex', alignItems: 'center' }}>×</button>
                     </span>
                   ))}
                   {archivos.map((fi, i) => (
-                    <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 10px', border: `1px solid #d4edda`, borderRadius: 8, fontSize: 10, fontFamily: T.font, color: T.gray4, background: '#f8fff8' }}>
+                    <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 10px', border: `1px solid #d4edda`, borderRadius: 8, fontSize: 12, fontFamily: T.font, color: T.gray4, background: '#f8fff8' }}>
                       📎 {fi.name}
                       <button type="button" onClick={() => setArchivos(prev => prev.filter((_, j) => j !== i))} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '0 0 0 2px', color: T.gray4, lineHeight: 1, fontSize: 14, display: 'flex', alignItems: 'center' }}>×</button>
                     </span>
@@ -5212,7 +5211,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
                       ))}
                     </select>
                   ) : (
-                    <div style={{ fontSize: 11, fontFamily: T.font, color: '#b45309', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.85rem 1rem', lineHeight: 1.55 }}>
+                    <div style={{ fontSize: 12, fontFamily: T.font, color: '#b45309', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '0.85rem 1rem', lineHeight: 1.55 }}>
                       Este paciente no tiene obras sociales registradas. Agregale una desde su ficha.
                     </div>
                   )}
@@ -5244,18 +5243,18 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
             {bloqueadoPorCobro && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '12px 14px', background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 10, marginTop: '1.25rem' }}>
                 <span style={{ fontSize: 12, fontFamily: T.font, color: T.black, lineHeight: 1.55, fontWeight: 500 }}>Esta consulta ya está <strong>cobrada</strong> dentro de un pago de obra social.</span>
-                <span style={{ fontSize: 11, fontFamily: T.font, color: T.gray4, lineHeight: 1.55 }}>Para modificar el pago, primero marcala de nuevo como pendiente.</span>
+                <span style={{ fontSize: 12, fontFamily: T.font, color: T.gray4, lineHeight: 1.55 }}>Para modificar el pago, primero marcala de nuevo como pendiente.</span>
                 <button type="button" onClick={() => setDesvincularBatch(true)}
-                  style={{ alignSelf: 'flex-start', marginTop: 2, background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 11, fontWeight: 600, color: '#b45309', cursor: 'pointer' }}>
+                  style={{ alignSelf: 'flex-start', marginTop: 2, background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 600, color: '#b45309', cursor: 'pointer' }}>
                   Marcar de nuevo como pendiente
                 </button>
               </div>
             )}
             {esObraSocial && estabaEnBatch && desvincularBatch && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, marginTop: '1.25rem' }}>
-                <span style={{ fontSize: 11, fontFamily: T.font, color: '#b45309', lineHeight: 1.55 }}>Al guardar, esta consulta vuelve a quedar <strong>pendiente de cobro</strong>. El pago de OS registrado no se borra.</span>
+                <span style={{ fontSize: 12, fontFamily: T.font, color: '#b45309', lineHeight: 1.55 }}>Al guardar, esta consulta vuelve a quedar <strong>pendiente de cobro</strong>. El pago de OS registrado no se borra.</span>
                 <button type="button" onClick={() => setDesvincularBatch(false)}
-                  style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontFamily: T.font, fontSize: 11, color: T.gray4, textDecoration: 'underline', cursor: 'pointer', padding: 0 }}>
+                  style={{ alignSelf: 'flex-start', background: 'none', border: 'none', fontFamily: T.font, fontSize: 12, color: T.gray4, textDecoration: 'underline', cursor: 'pointer', padding: 0 }}>
                   Cancelar — dejarla cobrada
                 </button>
               </div>
@@ -5279,7 +5278,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
               <span style={fSecLbl}>Firma del paciente (opcional)</span>
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: 5,
-                fontFamily: T.mono, fontSize: 9.5, fontWeight: 700,
+                fontFamily: T.mono, fontSize: 12, fontWeight: 700,
                 letterSpacing: '0.14em', textTransform: 'uppercase',
                 color: '#92400e', background: '#fef3c7',
                 border: '1px solid #fbbf24',
@@ -5299,7 +5298,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
                   <div style={{ flex: 1 }}>
                     <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>Firmada por el paciente</div>
                     {firmaInfo.firmaFecha && (
-                      <div style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.08em', color: T.gray4, marginTop: 2 }}>
+                      <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, marginTop: 2 }}>
                         {new Date(firmaInfo.firmaFecha).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
                       </div>
                     )}
@@ -5339,7 +5338,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
       {firmaCanvasLocal && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 1000, background: T.gray2, display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '14px 18px', background: T.black, color: T.white, flexShrink: 0 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Firma del paciente</div>
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.55)' }}>Firma del paciente</div>
             <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginTop: 2 }}>holaDoc</div>
           </div>
           <CanvasFirma pendiente={firmaCanvasLocal} onGuardar={handleFirmarLocal} onCancelar={handleCancelarFirmaLocal} guardando={firmaGuardando} error={firmaError} />
@@ -5371,10 +5370,10 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
   const [verAnuladas, setVerAnuladas] = useState(false)
 
   if (cargando) return (
-    <div style={{ padding: '20px 0', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+    <div style={{ padding: '20px 0', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
   )
   if (consultas.length === 0) return (
-    <div style={{ padding: '20px 0', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Sin consultas registradas</div>
+    <div style={{ padding: '20px 0', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Sin consultas registradas</div>
   )
 
   const fmtMonto = m => m != null ? `$${Number(m).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'
@@ -5410,9 +5409,9 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
       {/* Toolbar ordenar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Ordenar por</div>
+          <div style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Ordenar por</div>
           {cantAnuladas > 0 && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: T.gray4, fontFamily: T.font, cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: T.gray4, fontFamily: T.font, cursor: 'pointer' }}>
               <input type="checkbox" checked={verAnuladas} onChange={e => setVerAnuladas(e.target.checked)} />
               Ver anuladas ({cantAnuladas})
             </label>
@@ -5421,7 +5420,7 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
         <div style={{ display: 'flex', border: `1px solid ${T.gray1}`, borderRadius: 100, overflow: 'hidden' }}>
           {['reciente', 'antiguo'].map(op => (
             <div key={op} onClick={() => setOrden(op)}
-              style={{ padding: '6px 14px', fontSize: 11, fontWeight: 600, cursor: 'pointer', fontFamily: T.font,
+              style={{ padding: '6px 14px', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: T.font,
                 background: orden === op ? T.black : T.white, color: orden === op ? T.white : T.gray3, transition: 'all 0.15s' }}>
               {op === 'reciente' ? 'Más reciente' : 'Más antiguo'}
             </div>
@@ -5441,7 +5440,7 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
         {grupos.map((grupo, gi) => (
           <div key={grupo.key}>
             <div style={{ position: 'relative', margin: gi === 0 ? '0 0 14px' : '20px 0 14px',
-              fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray5 }}>
+              fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
               <div style={{ position: 'absolute', left: -25, top: '50%', transform: 'translateY(-50%)',
                 width: 12, height: 12, borderRadius: '50%', background: T.gray2, border: `2px solid ${T.gray6}` }} />
               {grupo.key}
@@ -5525,16 +5524,16 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
             <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8, lineHeight: 1.35, fontFamily: T.font, color: anulada ? T.gray4 : T.black, textDecoration: anulada ? 'line-through' : 'none' }}>{titulo}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               {c.consultorioNombre && (
-                <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{c.consultorioNombre}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{c.consultorioNombre}</span>
               )}
               <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 500, color: T.gray4 }}>{c.fecha || fmtFecha(c.dateCreated)}</span>
-                <span style={{ fontSize: 11, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4 }}>{c.fecha || fmtFecha(c.dateCreated)}</span>
+                <span style={{ fontSize: 12, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
               </span>
               {c.cantidadEdiciones > 0 && (
                 <span onClick={e => { e.stopPropagation(); setHovEditada(false); setVerHistorial(true) }} title="Ver historial de cambios"
                   onMouseEnter={() => setHovEditada(true)} onMouseLeave={() => setHovEditada(false)}
-                  style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 100, cursor: 'pointer',
+                  style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 100, cursor: 'pointer',
                     color: hovEditada ? T.white : T.gray4, background: hovEditada ? T.black : T.gray2,
                     border: `1px solid ${hovEditada ? T.black : T.gray1}`, transition: 'all 0.15s' }}>
                   Editada · {fmtFecha(c.ultimaEdicion)} ›
@@ -5547,11 +5546,11 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
               {c.monto != null ? fmtMonto(c.monto) : '—'}
             </div>
             {anulada
-              ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.white, background: T.gray4, padding: '3px 8px', borderRadius: 100 }}>Anulada</span>
+              ? <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.white, background: T.gray4, padding: '3px 8px', borderRadius: 100 }}>Anulada</span>
               : pendiente
-              ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#d97742', background: '#fff8f0', padding: '3px 8px', borderRadius: 100 }}>Cobro pendiente</span>
+              ? <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#d97742', background: '#fff8f0', padding: '3px 8px', borderRadius: 100 }}>Cobro pendiente</span>
               : tipoLabel
-                ? <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, background: T.gray2, padding: '3px 8px', borderRadius: 100 }}>{tipoLabel}</span>
+                ? <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, background: T.gray2, padding: '3px 8px', borderRadius: 100 }}>{tipoLabel}</span>
                 : null
             }
           </div>
@@ -5576,7 +5575,7 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                   <button key={arch.id} onClick={e => { e.stopPropagation(); handleDescargar(arch) }}
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '5px 10px',
                       border: `1px solid ${T.gray1}`, borderRadius: 8, background: T.gray2, cursor: 'pointer',
-                      fontFamily: T.font, fontSize: 11, color: T.gray4, letterSpacing: '0.04em' }}>
+                      fontFamily: T.font, fontSize: 12, color: T.gray4, letterSpacing: '0.04em' }}>
                     📎 {arch.nombre}
                   </button>
                 ))}
@@ -5585,7 +5584,7 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
             {!anulada && (
               <div style={{ marginTop: 12, textAlign: 'right' }}>
                 <button onClick={e => { e.stopPropagation(); onEditar() }}
-                  style={{ fontSize: 11, fontWeight: 600, padding: '5px 14px', border: `1px solid ${T.gray1}`,
+                  style={{ fontSize: 12, fontWeight: 600, padding: '5px 14px', border: `1px solid ${T.gray1}`,
                     borderRadius: 100, background: T.white, cursor: 'pointer', fontFamily: T.font, color: T.gray3 }}>
                   Editar
                 </button>
@@ -5634,7 +5633,7 @@ function RegistroAccesosPanel({ pacienteId, apiFetch, onCerrar }) {
           Quién abrió o descargó la historia clínica de este paciente y cuándo. Este registro no se puede modificar ni borrar.
         </span>
         {error && <span style={{ fontSize: 13, color: '#c00' }}>No se pudo cargar el registro.</span>}
-        {!accesos && !error && <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5 }}>Cargando…</span>}
+        {!accesos && !error && <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>Cargando…</span>}
         {accesos?.length === 0 && <span style={{ fontSize: 13, color: T.gray5 }}>Todavía no hay accesos registrados.</span>}
         {accesos?.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -5644,7 +5643,7 @@ function RegistroAccesosPanel({ pacienteId, apiFetch, onCerrar }) {
                   <span style={{ fontSize: 13, fontWeight: 600, color: a.accion === 'ACCESO_ADMIN' ? '#b45309' : T.black }}>
                     {ACCION_ACCESO_LABEL[a.accion] ?? a.accion}
                   </span>
-                  <span style={{ fontFamily: T.mono, fontSize: 11, color: T.gray5, flexShrink: 0 }}>{fmtFechaHora(a.fecha)}</span>
+                  <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray5, flexShrink: 0 }}>{fmtFechaHora(a.fecha)}</span>
                 </div>
                 <span style={{ fontSize: 12, color: T.gray4 }}>
                   {a.autor}{a.detalle ? ` · ${a.detalle}` : ''}{a.ip ? ` · IP ${a.ip}` : ''}
@@ -5745,7 +5744,7 @@ function HistorialCambiosPanel({ consulta, apiFetch, onCerrar }) {
   }
 
   const vacio = <span style={{ fontStyle: 'italic', color: T.gray5 }}>(vacío)</span>
-  const label = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5 }
+  const label = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }
 
   return (
     <SidePanel open onClose={onCerrar} title="Historial de cambios">
@@ -5822,14 +5821,14 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
       style={{ padding: '14px 16px', borderBottom: last ? 'none' : `1px solid ${T.gray2}`, display: 'flex', gap: 20, background: hov ? T.gray2 : 'transparent', transition: 'background 0.1s', cursor: 'pointer' }}
     >
       <div style={{ flexShrink: 0, width: 90 }}>
-        <div style={{ fontSize: 11, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{a.fecha || fmtFecha(a.dateCreated)}</div>
+        <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{a.fecha || fmtFecha(a.dateCreated)}</div>
         {a.consultorioNombre && (
-          <div style={{ marginTop: 4, fontSize: 10, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontWeight: 500 }}>
+          <div style={{ marginTop: 4, fontSize: 12, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontWeight: 500 }}>
             {a.consultorioNombre}
           </div>
         )}
         {pendiente && (
-          <div style={{ marginTop: 4, fontSize: 9, fontFamily: T.mono, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#b45309' }}>Pendiente de cobro</div>
+          <div style={{ marginTop: 4, fontSize: 12, fontFamily: T.mono, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#b45309' }}>Pendiente de cobro</div>
         )}
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -5839,7 +5838,7 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
         {a.archivos?.length > 0 && (
           <div style={{ marginTop: 2, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
             {a.archivos.map(arch => (
-              <button key={arch.id} onClick={e => { e.stopPropagation(); handleDescargar(arch) }} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 10, color: T.gray4, letterSpacing: '0.04em' }}>
+              <button key={arch.id} onClick={e => { e.stopPropagation(); handleDescargar(arch) }} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 12, color: T.gray4, letterSpacing: '0.04em' }}>
                 📎 {arch.nombre}
               </button>
             ))}
@@ -5850,7 +5849,7 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
         {montoMostrado != null && (
           <div style={{ fontSize: 15, fontFamily: T.font, fontWeight: 500, color: T.black }}>{fmtM(montoMostrado)}</div>
         )}
-        <div style={{ marginTop: 3, fontSize: 10, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray4, fontWeight: 500 }}>
+        <div style={{ marginTop: 3, fontSize: 12, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray4, fontWeight: 500 }}>
           {TIPO_PAGO[a.tipoPago] ?? ''}
         </div>
       </div>
@@ -5946,7 +5945,7 @@ function ObraSocialSelector({ apiFetch, value, onChange }) {
 function SeccionLabel({ children }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-      <span style={{ fontSize: 9, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.15em', color: T.gray5, flexShrink: 0 }}>{children}</span>
+      <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, flexShrink: 0 }}>{children}</span>
       <div style={{ flex: 1, height: 1, background: T.gray7 }} />
     </div>
   )
@@ -5957,7 +5956,7 @@ function SummaryRow({ icon, iconBg, iconColor, label, value }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <div style={{ width: 28, height: 28, borderRadius: 8, background: iconBg, color: iconColor, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, flexShrink: 0 }}>{icon}</div>
       <div>
-        <div style={{ fontSize: 9, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.1em', color: T.gray5, marginBottom: 2 }}>{label}</div>
+        <div style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, marginBottom: 2 }}>{label}</div>
         <strong style={{ fontFamily: T.font, fontSize: 12, color: T.black, fontWeight: 600 }}>{value}</strong>
       </div>
     </div>
@@ -5968,9 +5967,9 @@ function DatoClinico({ label, value, truncate, warning }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-        <span style={{ fontSize: 9, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.12em', color: T.gray5 }}>{label}</span>
+        <span style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5 }}>{label}</span>
         {warning && value && (
-          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, borderRadius: '50%', background: '#d92d20', color: '#fff', fontSize: 9, fontWeight: 700, fontFamily: T.font, lineHeight: 1, flexShrink: 0 }}>!</span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14, borderRadius: '50%', background: '#d92d20', color: '#fff', fontSize: 12, fontWeight: 700, fontFamily: T.font, lineHeight: 1, flexShrink: 0 }}>!</span>
         )}
       </div>
       {value
@@ -6020,7 +6019,7 @@ function ObrasSocialesEditor({ apiFetch, lista, onChange }) {
   }
 
   const osInp = { height: 'auto', padding: '13px 16px', borderRadius: 10, fontSize: 15, border: '1px solid #e0e0dc' }
-  const osLbl = { display: 'block', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999', marginBottom: 7 }
+  const osLbl = { display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555', marginBottom: 7 }
   const osFld = { marginBottom: '1rem' }
 
   const BtnAdd = () => (
@@ -6039,11 +6038,11 @@ function ObrasSocialesEditor({ apiFetch, lista, onChange }) {
       {lista.map((os, idx) => (
         <div key={idx} style={{ background: '#fafafa', border: '1px solid #e0e0dc', borderRadius: 12, padding: '1.25rem', position: 'relative' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.1rem' }}>
-            <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: idx === 0 ? T.black : T.gray4, fontWeight: idx === 0 ? 600 : 400 }}>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: idx === 0 ? T.black : T.gray4, fontWeight: idx === 0 ? 600 : 400 }}>
               {idx === 0 ? 'Principal' : `Obra social ${idx + 1}`}
             </span>
             <button type="button" onClick={() => quitar(idx)} title="Quitar"
-              style={{ width: 28, height: 28, border: 'none', background: 'transparent', color: '#bbb', cursor: 'pointer', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontFamily: T.font }}>
+              style={{ width: 28, height: 28, border: 'none', background: 'transparent', color: '#6b6b6b', cursor: 'pointer', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontFamily: T.font }}>
               ✕
             </button>
           </div>
@@ -6077,14 +6076,14 @@ function ObrasSocialesEditor({ apiFetch, lista, onChange }) {
 
 function PacienteFormFields({ form, handleChange, setField, apiFetch }) {
   const fCard  = { background: T.white, border: '1px solid #e0e0dc', borderRadius: 16, padding: '1.75rem', marginBottom: '1.25rem' }
-  const fCLbl  = { fontFamily: T.mono, fontSize: 9, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#999', marginBottom: '1.5rem', display: 'block' }
-  const fLbl   = { display: 'block', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999', marginBottom: 7 }
+  const fCLbl  = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b', marginBottom: '1.5rem', display: 'block' }
+  const fLbl   = { display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555', marginBottom: 7 }
   const fFld   = { marginBottom: '1.1rem' }
   const fRow2  = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.1rem', marginBottom: '1.1rem' }
   const fRow3  = { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.1rem', marginBottom: '1.1rem' }
   const fInp   = { height: 'auto', padding: '13px 16px', borderRadius: 10, fontSize: 15, border: '1px solid #e0e0dc' }
-  const fHint  = { fontFamily: T.font, fontSize: 11, color: '#aaa', marginTop: 6 }
-  const fAlert = { fontFamily: T.font, fontSize: 11, color: '#e05a4a', fontWeight: 600, marginTop: 6 }
+  const fHint  = { fontFamily: T.font, fontSize: 12, color: '#6b6b6b', marginTop: 6 }
+  const fAlert = { fontFamily: T.font, fontSize: 12, color: '#e05a4a', fontWeight: 600, marginTop: 6 }
 
   return (
     <>
@@ -6153,7 +6152,7 @@ function PacienteFormFields({ form, handleChange, setField, apiFetch }) {
       {/* ── Datos clínicos ── */}
       <div style={fCard}>
         <span style={fCLbl}>Datos clínicos</span>
-        <div style={{ background: '#fafafa', border: '1px solid #f0f0ec', borderRadius: 10, padding: '0.85rem 1.1rem', fontSize: 12, color: '#888', lineHeight: 1.55, marginBottom: '1.25rem', display: 'flex', alignItems: 'flex-start', gap: 8, fontFamily: T.font }}>
+        <div style={{ background: '#fafafa', border: '1px solid #f0f0ec', borderRadius: 10, padding: '0.85rem 1.1rem', fontSize: 12, color: '#6b6b6b', lineHeight: 1.55, marginBottom: '1.25rem', display: 'flex', alignItems: 'flex-start', gap: 8, fontFamily: T.font }}>
           <span style={{ color: '#d97742', flexShrink: 0 }}>⚠</span>
           <span>Alergias y medicaciones aparecen <strong>destacadas en cada consulta</strong>. Completalas ahora para no olvidarlas.</span>
         </div>
@@ -6236,7 +6235,7 @@ function VistaEditarConsultaDesdeFinanzas({ apiFetch, consultaEditarInicial, usu
   if (!consulta) {
     return (
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: T.gray2 }}>
-        <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+        <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
       </div>
     )
   }
@@ -6276,13 +6275,13 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
         {/* Columna izquierda: descripción, consultorio, fecha */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
           {a.descripcion && (
-            <div style={{ fontSize: 11, color: T.gray4, fontFamily: T.font, lineHeight: 1.4, letterSpacing: '0.02em' }}>
+            <div style={{ fontSize: 12, color: T.gray4, fontFamily: T.font, lineHeight: 1.4, letterSpacing: '0.02em' }}>
               {a.descripcion}
             </div>
           )}
           <div style={{ flex: 1 }} />
           {a.consultorioNombre && (
-            <div style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{a.consultorioNombre}</div>
+            <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{a.consultorioNombre}</div>
           )}
           <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em' }}>{a.fecha || fmtFecha(a.dateCreated)}</div>
         </div>
@@ -6295,7 +6294,7 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
                   onClick={e => e.stopPropagation()}
                   style={{ cursor: 'pointer', width: 18, height: 18 }} />
               : pendiente
-                ? <span style={{ fontFamily: T.mono, fontSize: 9, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Cobro pendiente</span>
+                ? <span style={{ fontFamily: T.mono, fontSize: 12, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Cobro pendiente</span>
                 : a.monto != null
                   ? <span style={{ fontSize: 13, fontWeight: 500, color: T.black, fontFamily: T.font }}>{fmtMonto(a.monto)}</span>
                   : null
@@ -6303,19 +6302,19 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
             {tipoLabel && (
-              <span style={{ fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, fontFamily: T.font }}>{tipoLabel}</span>
+              <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, fontFamily: T.font }}>{tipoLabel}</span>
             )}
             {/* En modo seleccionable (pendientes-por-os), mostrar el coseguro ya cobrado como info auxiliar.
                 NO afecta al monto del cobro batch — es solo para que el profesional recuerde qué entró del paciente. */}
             {selectable && a.tipoPago === 'OBRA_SOCIAL' && a.monto != null && Number(a.monto) > 0 && (
               <span title="El paciente ya pagó este coseguro. No se suma al cobro de la obra social."
-                style={{ fontFamily: T.mono, fontSize: 9, color: '#15803d', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', background: '#dcfce7', border: '1px solid #bbf7d0', borderRadius: 4, padding: '2px 6px' }}>
+                style={{ fontFamily: T.mono, fontSize: 12, color: '#15803d', letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', background: '#dcfce7', border: '1px solid #bbf7d0', borderRadius: 4, padding: '2px 6px' }}>
                 Coseguro {fmtMonto ? fmtMonto(a.monto) : a.monto}
               </span>
             )}
             {a.cobroObraSocialId && (
               <span title="Esta consulta fue cobrada dentro de un pago de obra social"
-                style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '2px 6px' }}>
+                style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '2px 6px' }}>
                 Cobrada por OS
               </span>
             )}
@@ -6989,7 +6988,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
       </PageBar>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
         <Upload size={40} strokeWidth={1} color={T.gray5} />
-        <span style={{ fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray4, fontFamily: T.font }}>
+        <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, fontFamily: T.font }}>
           Seleccioná una imagen radiográfica para comenzar
         </span>
         {errSubida && (
@@ -7070,14 +7069,14 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
               style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 13, fontFamily: T.font, color: T.black, letterSpacing: '0.04em', width: '100%' }}
             />
           </div>
-          {metaEst && <span style={{ fontFamily: T.mono, fontSize: 10, color: T.gray4, letterSpacing: '0.06em', whiteSpace: 'nowrap', marginLeft: 'auto' }}>{metaEst.totalElements} estudios</span>}
+          {metaEst && <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', whiteSpace: 'nowrap', marginLeft: 'auto' }}>{metaEst.totalElements} estudios</span>}
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {cargandoLista ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : lista.length === 0 ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{buscarEst ? 'Sin resultados' : 'No hay estudios guardados'}</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{buscarEst ? 'Sin resultados' : 'No hay estudios guardados'}</div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {lista.map(a => (
@@ -7202,8 +7201,8 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
         <BackBtn onClick={() => { if (onVolver) { onVolver() } else { setSub('lista'); setImagen(null); setTrazos([]); resetInProgress() } }} />
         <span style={{ flex: 1, fontFamily: T.font, fontSize: 12, fontWeight: 500, color: T.black, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '0.02em' }}>{nombre}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {estadoGuardado === 'guardando' && <span style={{ fontSize: 11, color: T.gray4, fontFamily: T.font, letterSpacing: '0.04em' }}>Guardando…</span>}
-          {estadoGuardado === 'guardado'  && <span style={{ fontSize: 11, color: T.gray4, fontFamily: T.font, letterSpacing: '0.04em' }}>✓ Guardado</span>}
+          {estadoGuardado === 'guardando' && <span style={{ fontSize: 12, color: T.gray4, fontFamily: T.font, letterSpacing: '0.04em' }}>Guardando…</span>}
+          {estadoGuardado === 'guardado'  && <span style={{ fontSize: 12, color: T.gray4, fontFamily: T.font, letterSpacing: '0.04em' }}>✓ Guardado</span>}
           <Btn variant="outline" size="sm" onClick={handleDescargar}>Descargar PNG</Btn>
         </div>
       </div>
@@ -7213,7 +7212,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
 
         {/* Card herramientas */}
         <div style={{ width: 168, flexShrink: 0, background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '14px 14px 6px', fontSize: 9, fontFamily: T.font, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray5, fontWeight: 600 }}>Herramientas</div>
+          <div style={{ padding: '14px 14px 6px', fontSize: 12, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontWeight: 600 }}>Herramientas</div>
 
           {/* ── Grupo Dibujar ── */}
           <SideSection label="Dibujar" />
@@ -7229,18 +7228,18 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
           {['punto', 'linea', 'circulo', 'cuadrado'].includes(herramienta) && (
             <div style={{ padding: '4px 14px 10px 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div>
-                <span style={{ fontSize: 8, fontFamily: T.font, color: T.gray4, letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Grosor</span>
+                <span style={{ fontSize: 12, fontFamily: T.font, color: T.gray4, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Grosor</span>
                 <div style={{ display: 'flex', gap: 4 }}>
                   {[1, 2, 3].map(g => (
                     <button key={g} onClick={() => setGrosor(g)}
-                      style={{ width: 34, height: 22, fontSize: 9, fontFamily: T.font, fontWeight: 600, border: `1px solid ${grosor === g ? T.black : T.gray2}`, background: grosor === g ? T.black : T.white, color: grosor === g ? T.white : T.gray4, cursor: 'pointer', borderRadius: 2 }}>
+                      style={{ width: 34, height: 22, fontSize: 12, fontFamily: T.font, fontWeight: 600, border: `1px solid ${grosor === g ? T.black : T.gray2}`, background: grosor === g ? T.black : T.white, color: grosor === g ? T.white : T.gray4, cursor: 'pointer', borderRadius: 2 }}>
                       {GROSOR_LABELS[g]}
                     </button>
                   ))}
                 </div>
               </div>
               <div>
-                <span style={{ fontSize: 8, fontFamily: T.font, color: T.gray4, letterSpacing: '0.12em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Color</span>
+                <span style={{ fontSize: 12, fontFamily: T.font, color: T.gray4, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 5 }}>Color</span>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
                   {COLORES_PRESET.map(c => (
                     <button key={c} onClick={() => setColor(c)}
@@ -7274,7 +7273,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
                   )}
                 </SideToolBtn>
                 {key === 'calibrar' && calibrado && (
-                  <div style={{ padding: '2px 14px 6px 36px', fontSize: 9, fontFamily: T.font, color: T.gray4, letterSpacing: '0.04em' }}>
+                  <div style={{ padding: '2px 14px 6px 36px', fontSize: 12, fontFamily: T.font, color: T.gray4, letterSpacing: '0.04em' }}>
                     Calibrado en: {escala.toFixed(2)} px/mm
                   </div>
                 )}
@@ -7298,7 +7297,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
               type="button"
               onClick={() => setMostrarIndicaciones(!mostrarIndicaciones)}
               title={mostrarIndicaciones ? 'Ocultar el banner de indicaciones' : 'Mostrar el banner de indicaciones'}
-              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: T.gray4, fontFamily: T.font, fontSize: 11, textAlign: 'left' }}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: T.gray4, fontFamily: T.font, fontSize: 12, textAlign: 'left' }}
             >
               <span style={{
                 position: 'relative', flexShrink: 0,
@@ -7336,7 +7335,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%' }}>
                 {stepInfo.paso && (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: '50%', background: T.white, color: T.black, fontFamily: T.mono, fontSize: 11, fontWeight: 700, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: '50%', background: T.white, color: T.black, fontFamily: T.mono, fontSize: 12, fontWeight: 700, flexShrink: 0 }}>
                     {stepInfo.paso}
                   </div>
                 )}
@@ -7344,12 +7343,12 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
                   <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.white, letterSpacing: '-0.005em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {stepInfo.titulo}
                   </span>
-                  <span style={{ fontFamily: T.font, fontSize: 11.5, color: 'rgba(255,255,255,0.72)', lineHeight: 1.4 }}>
+                  <span style={{ fontFamily: T.font, fontSize: 12, color: 'rgba(255,255,255,0.72)', lineHeight: 1.4 }}>
                     {stepInfo.detalle}
                   </span>
                 </div>
                 {stepInfo.total && (
-                  <span style={{ fontFamily: T.mono, fontSize: 9.5, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', paddingLeft: 4, borderLeft: '1px solid rgba(255,255,255,0.18)', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontFamily: T.mono, fontSize: 12, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', paddingLeft: 4, borderLeft: '1px solid rgba(255,255,255,0.18)', whiteSpace: 'nowrap' }}>
                     {stepInfo.paso}/{stepInfo.total}
                   </span>
                 )}
@@ -7376,19 +7375,19 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
             <button onClick={() => setZoom(z => Math.max(0.5, +(z - 0.25).toFixed(2)))} disabled={zoom <= 0.5}
               style={{ width: 28, height: 26, background: 'none', border: 'none', color: zoom <= 0.5 ? 'rgba(255,255,255,0.3)' : T.white, cursor: zoom <= 0.5 ? 'default' : 'pointer', fontSize: 16, fontFamily: T.font, lineHeight: 1 }}>−</button>
             <button onClick={() => setZoom(1)}
-              style={{ minWidth: 44, height: 26, padding: '0 8px', background: 'none', border: 'none', color: T.white, cursor: 'pointer', fontSize: 10, fontFamily: T.mono, letterSpacing: '0.05em' }}>{Math.round(zoom * 100)}%</button>
+              style={{ minWidth: 44, height: 26, padding: '0 8px', background: 'none', border: 'none', color: T.white, cursor: 'pointer', fontSize: 12, fontFamily: T.mono, letterSpacing: '0.05em' }}>{Math.round(zoom * 100)}%</button>
             <button onClick={() => setZoom(z => Math.min(5, +(z + 0.25).toFixed(2)))} disabled={zoom >= 5}
               style={{ width: 28, height: 26, background: 'none', border: 'none', color: zoom >= 5 ? 'rgba(255,255,255,0.3)' : T.white, cursor: zoom >= 5 ? 'default' : 'pointer', fontSize: 16, fontFamily: T.font, lineHeight: 1 }}>+</button>
           </div>
 
-          <span style={{ position: 'absolute', bottom: 12, right: 16, fontSize: 10, color: 'rgba(255,255,255,0.4)', fontFamily: T.font, pointerEvents: 'none' }}>{nombre}</span>
+          <span style={{ position: 'absolute', bottom: 12, right: 16, fontSize: 12, color: 'rgba(255,255,255,0.4)', fontFamily: T.font, pointerEvents: 'none' }}>{nombre}</span>
         </div>
 
         {confirmDialog}
 
         {/* Card descripción / análisis */}
         <div style={{ width: 260, flexShrink: 0, background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 14px 8px', fontSize: 9, fontFamily: T.font, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray5, fontWeight: 600, borderBottom: `1px solid ${T.gray1}`, flexShrink: 0 }}>
+          <div style={{ padding: '12px 14px 8px', fontSize: 12, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontWeight: 600, borderBottom: `1px solid ${T.gray1}`, flexShrink: 0 }}>
             Descripción / Análisis
           </div>
           <textarea
@@ -7410,7 +7409,7 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
 
 function SideSection({ label, top }) {
   return (
-    <div style={{ padding: top ? '12px 14px 4px' : '4px 14px', fontSize: 8, fontFamily: 'var(--font, system-ui)', letterSpacing: '0.16em', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 600, borderTop: top ? '1px solid #f3f4f6' : 'none', marginTop: top ? 6 : 0 }}>
+    <div style={{ padding: top ? '12px 14px 4px' : '4px 14px', fontSize: 12, fontFamily: 'var(--font, system-ui)', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 600, borderTop: top ? '1px solid #f3f4f6' : 'none', marginTop: top ? 6 : 0 }}>
       {label}
     </div>
   )
@@ -7424,7 +7423,7 @@ function SideToolBtn({ active, onClick, title, disabled, children }) {
     <button
       onClick={disabled ? undefined : onClick} title={title} disabled={disabled}
       onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: 34, padding: '0 14px', border: 'none', background: active ? '#111' : hov && !disabled ? '#f3f4f6' : 'transparent', color: active ? '#fff' : disabled ? '#d1d5db' : hov ? '#111' : '#6b7280', cursor: disabled ? 'default' : 'pointer', fontFamily: 'system-ui, sans-serif', fontSize: 11, fontWeight: 500, letterSpacing: '0.02em', textAlign: 'left', transition: 'background 0.1s, color 0.1s' }}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: 34, padding: '0 14px', border: 'none', background: active ? '#111' : hov && !disabled ? '#f3f4f6' : 'transparent', color: active ? '#fff' : disabled ? '#d1d5db' : hov ? '#111' : '#6b7280', cursor: disabled ? 'default' : 'pointer', fontFamily: 'system-ui, sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.02em', textAlign: 'left', transition: 'background 0.1s, color 0.1s' }}
     >
       {children}
     </button>
@@ -7446,13 +7445,13 @@ function EstudioFila({ a, onClick, onEliminar, onAsignar }) {
           ? `${a.pacienteApellido}, ${a.pacienteNombre}`
           : onAsignar
             ? <button onClick={e => { e.stopPropagation(); onAsignar() }}
-                style={{ background: 'none', border: `1px solid ${T.gray2}`, borderRadius: 2, padding: '2px 8px', fontFamily: T.font, fontSize: 10, color: T.gray4, cursor: 'pointer', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                style={{ background: 'none', border: `1px solid ${T.gray2}`, borderRadius: 2, padding: '2px 8px', fontFamily: T.font, fontSize: 12, color: T.gray4, cursor: 'pointer', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                 + Asignar
               </button>
             : '—'}
       </span>
       <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>{a.cantidadTrazos} trazos</span>
-      <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray3, letterSpacing: '0.04em' }}>{fmtFecha(a.dateCreated)}</span>
+      <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray3, letterSpacing: '0.04em' }}>{fmtFecha(a.dateCreated)}</span>
       <button onClick={e => { e.stopPropagation(); onEliminar() }}
         onMouseEnter={() => setHovT(true)} onMouseLeave={() => setHovT(false)}
         style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, color: hovT ? T.red : T.gray6, fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'color 0.15s' }}>✕</button>
@@ -7486,20 +7485,20 @@ function MovimientoCard({ m, onEliminar, onIrAConsulta }) {
           {m.descripcion}
           {pendiente && m.obraSocialNombre && !m.descripcion?.includes(m.obraSocialNombre) ? ` · ${m.obraSocialNombre}` : ''}
         </span>
-        <span style={{ fontFamily: T.mono, fontSize: 10, color: T.gray4, letterSpacing: '0.04em' }}>{fechaFmt}</span>
+        <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.04em' }}>{fechaFmt}</span>
       </div>
       {/* Col 2: Monto con signo */}
       {pendiente && m.monto == null
-        ? <span style={{ fontFamily: T.mono, fontSize: 9, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'right' }}>Cobro pendiente</span>
+        ? <span style={{ fontFamily: T.mono, fontSize: 12, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'right' }}>Cobro pendiente</span>
         : (
           <div style={{ minWidth: 0, textAlign: 'right' }}>
             <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', display: 'block' }}>{signo}{fmtPesos(m.monto)}</span>
             {pendiente && (
-              <span style={{ fontFamily: T.mono, fontSize: 9, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 2, display: 'block', whiteSpace: 'nowrap' }}>Cobro pendiente</span>
+              <span style={{ fontFamily: T.mono, fontSize: 12, color: '#b45309', letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 2, display: 'block', whiteSpace: 'nowrap' }}>Cobro pendiente</span>
             )}
             {m.cobroObraSocialId && !esCobroOs && (
               <span title={m.cobroObraSocialFecha ? `Cobrada el ${m.cobroObraSocialFecha} dentro de un pago de obra social` : 'Esta consulta fue cobrada dentro de un pago de obra social'}
-                style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 2, display: 'inline-block', whiteSpace: 'nowrap', background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '2px 6px' }}>
+                style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', textTransform: 'uppercase', marginTop: 2, display: 'inline-block', whiteSpace: 'nowrap', background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '2px 6px' }}>
                 Cobrada por OS
               </span>
             )}
@@ -7540,7 +7539,7 @@ function EstudioCard({ a, onAbrir, onEliminar, onAsignar }) {
         </div>
         {!tienePaciente && onAsignar && (
           <button onClick={e => { e.stopPropagation(); onAsignar() }}
-            style={{ marginTop: 6, background: 'none', border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '3px 10px', fontFamily: T.mono, fontSize: 9, color: T.gray4, cursor: 'pointer', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            style={{ marginTop: 6, background: 'none', border: `1px solid ${T.gray1}`, borderRadius: 4, padding: '3px 10px', fontFamily: T.mono, fontSize: 12, color: T.gray4, cursor: 'pointer', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             + Asignar paciente
           </button>
         )}
@@ -7572,7 +7571,7 @@ function EstudioFilaPaciente({ a, onAbrir, onEliminar }) {
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
         <span style={{ fontFamily: T.font, fontSize: 12, fontWeight: 500, color: T.black, letterSpacing: '0.02em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.nombre}</span>
-        <span style={{ fontFamily: T.font, fontSize: 10, color: T.gray4, letterSpacing: '0.04em' }}>
+        <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, letterSpacing: '0.04em' }}>
           {a.cantidadTrazos} trazos · {fmtFecha(a.lastUpdated)}
         </span>
       </div>
@@ -7626,7 +7625,7 @@ function MenuCondicion({ x, y, onSelect }) {
     <div style={{ position: 'fixed', left: x + 10, top: y + 10, background: T.white, border: `1px solid ${T.black}`, zIndex: 100, minWidth: 180, boxShadow: '0 4px 12px rgba(0,0,0,0.08)', fontFamily: T.font }} onClick={e => e.stopPropagation()}>
       {CONDICIONES.map((c, i) => (
         <button key={c.key} onClick={() => onSelect(c.key)}
-          style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', background: 'none', border: 'none', borderBottom: i < CONDICIONES.length - 1 ? `1px solid ${T.gray2}` : 'none', cursor: 'pointer', textAlign: 'left', fontSize: 11, color: T.gray4, fontFamily: T.font }}
+          style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 12px', background: 'none', border: 'none', borderBottom: i < CONDICIONES.length - 1 ? `1px solid ${T.gray2}` : 'none', cursor: 'pointer', textAlign: 'left', fontSize: 12, color: T.gray4, fontFamily: T.font }}
           onMouseEnter={e => e.currentTarget.style.background = T.gray2} onMouseLeave={e => e.currentTarget.style.background = 'none'}>
           <div style={{ width: 12, height: 12, background: c.color, border: `1px solid ${T.gray1}`, flexShrink: 0 }} />
           {c.label}
@@ -7694,15 +7693,15 @@ function Odontograma({ apiFetch, pacienteId }) {
     return r
   }
 
-  if (cargando) return <div style={{ padding: '2rem', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando odontograma…</div>
+  if (cargando) return <div style={{ padding: '2rem', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando odontograma…</div>
 
   const filaDientes = (nums, labelAbajo = false) => (
     <div style={{ display: 'flex', gap: TG }}>
       {nums.map(n => (
         <div key={n} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-          {!labelAbajo && <span style={{ fontSize: 9, color: T.gray3, fontFamily: T.font }}>{n}</span>}
+          {!labelAbajo && <span style={{ fontSize: 12, color: T.gray3, fontFamily: T.font }}>{n}</span>}
           <Diente numero={n} superficies={dienteSups(n)} onClickSuperficie={handleClickSuperficie} />
-          {labelAbajo  && <span style={{ fontSize: 9, color: T.gray3, fontFamily: T.font }}>{n}</span>}
+          {labelAbajo  && <span style={{ fontSize: 12, color: T.gray3, fontFamily: T.font }}>{n}</span>}
         </div>
       ))}
     </div>
@@ -7712,7 +7711,7 @@ function Odontograma({ apiFetch, pacienteId }) {
     const activo = id === null ? selId === null : selId === id
     return (
       <button key={id ?? 'actual'} type="button" onClick={() => setSelId(id)}
-        style={{ height: 26, padding: '0 10px', border: `1px solid ${activo ? T.black : T.gray1}`, borderRadius: 4, background: activo ? T.black : T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 10, color: activo ? T.white : T.gray4, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
+        style={{ height: 26, padding: '0 10px', border: `1px solid ${activo ? T.black : T.gray1}`, borderRadius: 4, background: activo ? T.black : T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 12, color: activo ? T.white : T.gray4, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>
         {label}
       </button>
     )
@@ -7729,7 +7728,7 @@ function Odontograma({ apiFetch, pacienteId }) {
         </div>
         {!modoHistorial && (
           <button type="button" onClick={handleNuevo} disabled={guardando}
-            style={{ height: 26, padding: '0 10px', border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 10, color: T.gray4, letterSpacing: '0.04em' }}>
+            style={{ height: 26, padding: '0 10px', border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, cursor: 'pointer', fontFamily: T.font, fontSize: 12, color: T.gray4, letterSpacing: '0.04em' }}>
             + Nuevo odontograma
           </button>
         )}
@@ -7737,13 +7736,13 @@ function Odontograma({ apiFetch, pacienteId }) {
 
       {modoHistorial && (
         <div style={{ marginBottom: 12, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 10px', background: '#fff7e6', border: '1px solid #fde68a', borderRadius: 4 }}>
-          <span style={{ fontSize: 10, fontFamily: T.font, color: '#92400e', letterSpacing: '0.06em' }}>
+          <span style={{ fontSize: 12, fontFamily: T.font, color: '#92400e', letterSpacing: '0.06em' }}>
             Solo lectura — {fmtFecha(historiales.find(h => h.id === selId)?.dateCreated)}
           </span>
         </div>
       )}
 
-      {guardando && <span style={{ position: 'absolute', top: 0, right: 0, fontSize: 10, color: T.gray5, fontFamily: T.font, letterSpacing: '0.08em' }}>Guardando…</span>}
+      {guardando && <span style={{ position: 'absolute', top: 0, right: 0, fontSize: 12, color: T.gray5, fontFamily: T.font, letterSpacing: '0.08em' }}>Guardando…</span>}
 
       {/* Scroll horizontal cuando el odontograma no entra en la pantalla — keeps el contenido completo accesible */}
       <div style={{ overflowX: 'auto', overflowY: 'visible', margin: '0 -16px', padding: '0 16px' }}>
@@ -7766,7 +7765,7 @@ function Odontograma({ apiFetch, pacienteId }) {
         {CONDICIONES.map(c => (
           <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <div style={{ width: 12, height: 12, background: c.color, border: `1px solid ${T.gray1}`, flexShrink: 0 }} />
-            <span style={{ fontSize: 10, fontFamily: T.font, color: T.gray4, letterSpacing: '0.06em' }}>{c.label}</span>
+            <span style={{ fontSize: 12, fontFamily: T.font, color: T.gray4, letterSpacing: '0.06em' }}>{c.label}</span>
           </div>
         ))}
       </div>
@@ -7914,13 +7913,13 @@ function TurnosHoyPanel({ turnos, onClickTurno }) {
         <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, letterSpacing: '-0.02em', display: 'block' }}>
           Turnos de hoy
         </span>
-        <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray4 }}>
+        <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
           {DIAS_SEMANA_LABELS[hoy.getDay() === 0 ? 6 : hoy.getDay() - 1]} {hoy.getDate()} {MESES_CORTO[hoy.getMonth()]}
         </span>
       </div>
       <div style={{ flex: 1, overflowY: 'auto' }}>
         {turnos.length === 0 ? (
-          <div style={{ padding: '28px 18px', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>
+          <div style={{ padding: '28px 18px', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>
             Sin turnos hoy
           </div>
         ) : (
@@ -7933,12 +7932,12 @@ function TurnosHoyPanel({ turnos, onClickTurno }) {
                 onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>{formatHora(t.fechaHora)}</span>
-                  <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', background: col.bg, color: col.text, border: `1px solid ${col.border}`, padding: '1px 6px', borderRadius: 3 }}>{t.estado}</span>
+                  <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', background: col.bg, color: col.text, border: `1px solid ${col.border}`, padding: '1px 6px', borderRadius: 3 }}>{t.estado}</span>
                 </div>
                 <span style={{ fontFamily: T.font, fontSize: 12, color: T.black, fontWeight: 500 }}>{nombrePaciente(t)}</span>
-                {t.consultorioNombre && <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4 }}>{t.consultorioNombre}</span>}
-                {t.motivo && <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, fontStyle: 'italic' }}>{t.motivo}</span>}
-                <span style={{ fontFamily: T.mono, fontSize: 9, color: T.gray5, letterSpacing: '0.06em' }}>{t.duracionMinutos} min</span>
+                {t.consultorioNombre && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>{t.consultorioNombre}</span>}
+                {t.motivo && <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, fontStyle: 'italic' }}>{t.motivo}</span>}
+                <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray5, letterSpacing: '0.06em' }}>{t.duracionMinutos} min</span>
               </div>
             )
           })
@@ -8298,7 +8297,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
           <div style={{ fontFamily: T.font, fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em', color: T.black }}>Turnos</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
             <span style={{ fontFamily: T.font, fontSize: 13, color: T.gray4, textTransform: 'capitalize', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtituloHeader}</span>
-            {modoVista === 'dia' && esHoyDiaActual && <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', background: T.black, color: T.white, padding: '2px 6px', borderRadius: 3 }}>Hoy</span>}
+            {modoVista === 'dia' && esHoyDiaActual && <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', background: T.black, color: T.white, padding: '2px 6px', borderRadius: 3 }}>Hoy</span>}
           </div>
         </div>
 
@@ -8310,7 +8309,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
               <div style={{ position: 'absolute', bottom: -2, right: -2, width: 8, height: 8, borderRadius: '50%', background: calConectado ? '#16a34a' : '#dc2626', border: `1.5px solid ${T.white}` }} />
             )}
           </div>
-          <span style={{ flex: 1, fontFamily: T.font, fontSize: 11, color: calConectado ? T.gray4 : '#dc2626', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <span style={{ flex: 1, fontFamily: T.font, fontSize: 12, color: calConectado ? T.gray4 : '#dc2626', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {calConectado == null ? '…' : calConectado ? 'Google Calendar conectado' : 'Google Calendar no conectado'}
           </span>
           {calConectado != null && (
@@ -8347,13 +8346,13 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
               <option value="dia">Día</option>
               <option value="semana">Semana</option>
             </select>
-            <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: T.gray5, fontSize: 9 }}>▼</span>
+            <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: T.gray5, fontSize: 12 }}>▼</span>
           </div>
         </div>
 
         {/* grilla SEMANA mobile: 7 columnas estrechas con scroll horizontal */}
         {modoVista === 'semana' && (cargando ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
         ) : (
           <div ref={scrollGridRef} style={{ flex: 1, overflow: 'auto' }}>
             {(() => {
@@ -8369,7 +8368,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                       const labelIdx = (dia.getDay() + 6) % 7
                       return (
                         <div key={i} style={{ width: COL_WIDTH, flexShrink: 0, padding: '6px 4px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                          <span style={{ fontSize: 9, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: esHoy ? T.black : T.gray4, fontWeight: 500 }}>{DIAS_SEMANA_LABELS[labelIdx].toUpperCase()}</span>
+                          <span style={{ fontSize: 12, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: esHoy ? T.black : T.gray4, fontWeight: 500 }}>{DIAS_SEMANA_LABELS[labelIdx].toUpperCase()}</span>
                           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: esHoy ? T.black : 'transparent', color: esHoy ? T.white : T.black, fontSize: 16, fontFamily: T.font, fontWeight: 400, lineHeight: 1 }}>
                             {dia.getDate()}
                           </span>
@@ -8383,7 +8382,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                     <div style={{ width: 48, flexShrink: 0, position: 'sticky', left: 0, background: T.white, zIndex: 2 }}>
                       {horasM.map((h, i) => (
                         <div key={h} style={{ height: ALTO_HORA_M, display: 'flex', alignItems: 'flex-start', paddingTop: 4, paddingRight: 6, justifyContent: 'flex-end' }}>
-                          {i > 0 && <span style={{ fontSize: 9, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
+                          {i > 0 && <span style={{ fontSize: 12, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
                         </div>
                       ))}
                     </div>
@@ -8420,8 +8419,8 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                               <div key={t.id}
                                 onClick={e => { e.stopPropagation(); abrirEditar(t) }}
                                 style={{ position: 'absolute', top, height, ...positioning, background: col.bg, border: `1px solid ${col.border}`, borderRadius: 4, padding: '2px 4px', cursor: 'pointer', overflow: 'hidden', zIndex: 1, display: 'flex', flexDirection: 'column', gap: 0, boxSizing: 'border-box' }}>
-                                <span style={{ fontSize: 9, fontWeight: 700, color: col.text, fontFamily: T.font, lineHeight: 1.1 }}>{formatHora(t.fechaHora)}</span>
-                                <span style={{ fontSize: 10, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nombrePaciente(t)}</span>
+                                <span style={{ fontSize: 12, fontWeight: 700, color: col.text, fontFamily: T.font, lineHeight: 1.1 }}>{formatHora(t.fechaHora)}</span>
+                                <span style={{ fontSize: 12, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nombrePaciente(t)}</span>
                               </div>
                             )
                           })}
@@ -8437,7 +8436,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
 
         {/* grilla 1 día */}
         {modoVista === 'dia' && (cargando ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
         ) : (
           <div ref={scrollGridRef} style={{ flex: 1, overflowY: 'auto' }}>
             <div style={{ display: 'flex', height: (HORA_FIN_M - HORA_INICIO_M) * ALTO_HORA_M, paddingBottom: 80 }}>
@@ -8445,7 +8444,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
               <div style={{ width: 48, flexShrink: 0 }}>
                 {horasM.map((h, i) => (
                   <div key={h} style={{ height: ALTO_HORA_M, display: 'flex', alignItems: 'flex-start', paddingTop: 4, paddingRight: 8, justifyContent: 'flex-end' }}>
-                    {i > 0 && <span style={{ fontSize: 9, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
+                    {i > 0 && <span style={{ fontSize: 12, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
                   </div>
                 ))}
               </div>
@@ -8480,8 +8479,8 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                       <div key={t.id}
                         onClick={e => { e.stopPropagation(); abrirEditar(t) }}
                         style={{ position: 'absolute', top, height, ...positioning, background: col.bg, border: `1px solid ${col.border}`, borderRadius: 6, padding: '2px 8px', cursor: 'pointer', overflow: 'hidden', zIndex: 1, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6, boxSizing: 'border-box' }}>
-                        <span style={{ fontSize: 10, fontWeight: 700, color: col.text, fontFamily: T.font, lineHeight: 1.1, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
-                        <span style={{ fontSize: 11, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{nombrePaciente(t)}</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: col.text, fontFamily: T.font, lineHeight: 1.1, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
+                        <span style={{ fontSize: 12, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{nombrePaciente(t)}</span>
                       </div>
                     )
                   })
@@ -8609,13 +8608,13 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
           {/* headers de días de la semana */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', flexShrink: 0, borderBottom: `1px solid ${T.gray1}`, background: T.white }}>
             {DIAS_SEMANA_LABELS.map((label, i) => (
-              <div key={i} style={{ padding: '8px 12px', borderLeft: i === 0 ? 'none' : `1px solid ${T.gray1}`, fontSize: 9, fontFamily: T.mono, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>
+              <div key={i} style={{ padding: '8px 12px', borderLeft: i === 0 ? 'none' : `1px solid ${T.gray1}`, fontSize: 12, fontFamily: T.mono, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
                 {label}
               </div>
             ))}
           </div>
           {cargando ? (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : (
             <div style={{ flex: 1, overflowY: 'auto' }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gridAutoRows: 'minmax(110px, 1fr)', height: '100%' }}>
@@ -8637,14 +8636,14 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                           return (
                             <div key={t.id}
                               onClick={e => mostrarPopup(e, t)}
-                              style={{ background: col.bg, border: `1px solid ${col.border}`, borderRadius: 3, padding: '2px 5px', fontSize: 10, color: col.text, fontFamily: T.font, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', gap: 4, cursor: 'pointer' }}>
+                              style={{ background: col.bg, border: `1px solid ${col.border}`, borderRadius: 3, padding: '2px 5px', fontSize: 12, color: col.text, fontFamily: T.font, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', gap: 4, cursor: 'pointer' }}>
                               <span style={{ fontWeight: 600, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
                               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{nombrePaciente(t)}</span>
                             </div>
                           )
                         })}
                         {turnosDia.length > 3 && (
-                          <span style={{ fontSize: 9, fontFamily: T.mono, color: T.gray4, letterSpacing: '0.04em', paddingLeft: 4 }}>
+                          <span style={{ fontSize: 12, fontFamily: T.mono, color: T.gray4, letterSpacing: '0.04em', paddingLeft: 4 }}>
                             +{turnosDia.length - 3} más
                           </span>
                         )}
@@ -8675,7 +8674,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                 const labelIdx = (dia.getDay() + 6) % 7 // lunes = 0
                 return (
                   <div key={i} style={{ flex: 1, padding: '8px 12px 6px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                    <span style={{ fontSize: 11, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: esHoy ? T.black : T.gray4, fontWeight: 500 }}>{DIAS_SEMANA_LABELS[labelIdx].toUpperCase()}</span>
+                    <span style={{ fontSize: 12, fontFamily: T.font, letterSpacing: '0.08em', textTransform: 'uppercase', color: esHoy ? T.black : T.gray4, fontWeight: 500 }}>{DIAS_SEMANA_LABELS[labelIdx].toUpperCase()}</span>
                     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 36, height: 36, borderRadius: '50%', background: esHoy ? T.black : 'transparent', color: esHoy ? T.white : T.black, fontSize: 22, fontFamily: T.font, fontWeight: 400, lineHeight: 1 }}>
                       {dia.getDate()}
                     </span>
@@ -8686,7 +8685,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
 
             {/* scrollable time grid */}
             {cargando ? (
-              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+              <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
             ) : (
               <div ref={scrollGridRef} style={{ flex: 1, overflowY: 'auto' }}>
                 <div style={{ display: 'flex', height: (HORA_FIN - HORA_INICIO) * ALTO_HORA }}>
@@ -8695,7 +8694,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                   <div style={{ width: 52, flexShrink: 0 }}>
                     {horas.map((h, i) => (
                       <div key={h} style={{ height: ALTO_HORA, display: 'flex', alignItems: 'flex-start', paddingTop: 4, paddingRight: 10, justifyContent: 'flex-end' }}>
-                        {i > 0 && <span style={{ fontSize: 9, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
+                        {i > 0 && <span style={{ fontSize: 12, color: T.gray4, fontFamily: T.mono, letterSpacing: '0.04em' }}>{h}:00</span>}
                       </div>
                     ))}
                   </div>
@@ -8739,8 +8738,8 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                             <div key={t.id}
                               onClick={e => mostrarPopup(e, t)}
                               style={{ position: 'absolute', top, height, ...positioning, background: col.bg, border: `1px solid ${col.border}`, borderRadius: 4, padding: '2px 6px', cursor: 'pointer', overflow: 'hidden', zIndex: 1, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 6, boxSizing: 'border-box' }}>
-                              <span style={{ fontSize: 10, fontWeight: 700, color: col.text, fontFamily: T.mono, lineHeight: 1.1, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
-                              <span style={{ fontSize: 11, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.pacienteApellido || t.nombrePacienteLibre || 'Sin nombre'}</span>
+                              <span style={{ fontSize: 12, fontWeight: 700, color: col.text, fontFamily: T.mono, lineHeight: 1.1, flexShrink: 0 }}>{formatHora(t.fechaHora)}</span>
+                              <span style={{ fontSize: 12, color: col.text, fontFamily: T.font, lineHeight: 1.1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{t.pacienteApellido || t.nombrePacienteLibre || 'Sin nombre'}</span>
                             </div>
                           )
                         })
@@ -8766,7 +8765,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
 
   function turnoModal() {
     if (!modalOpen) return null
-    const mLbl = { display: 'block', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999', marginBottom: 7 }
+    const mLbl = { display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555', marginBottom: 7 }
     const pacSelec = pacientes.find(p => String(p.id) === String(form.pacienteId))
 
     return (
@@ -8779,7 +8778,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.5rem 1.75rem', borderBottom: '1px solid #f0f0ec', flexShrink: 0 }}>
             <span style={{ fontFamily: T.font, fontSize: '1.1rem', fontWeight: 700, letterSpacing: '-0.01em', color: T.black }}>{editId ? 'Editar turno' : 'Nuevo turno'}</span>
             <button type="button" onClick={cerrarModal}
-              style={{ width: 32, height: 32, background: '#f6f6f4', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '1.1rem', color: '#888', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
+              style={{ width: 32, height: 32, background: '#f6f6f4', border: 'none', borderRadius: 8, cursor: 'pointer', fontSize: '1.1rem', color: '#6b6b6b', display: 'flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1 }}>
               ×
             </button>
           </div>
@@ -8811,7 +8810,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontFamily: T.font, fontSize: '0.92rem', fontWeight: 700, color: T.black }}>{pacSelec.apellido}, {pacSelec.nombre}</div>
-                      <div style={{ fontFamily: T.font, fontSize: '0.72rem', color: '#888', marginTop: 2 }}>
+                      <div style={{ fontFamily: T.font, fontSize: '0.75rem', color: '#6b6b6b', marginTop: 2 }}>
                         {[
                           pacSelec.fechaNac && (() => { const e = new Date().getFullYear() - new Date(pacSelec.fechaNac).getFullYear(); return `${e} años` })(),
                           pacSelec.obrasSociales?.[0]?.obraSocialNombre,
@@ -8819,13 +8818,13 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                         ].filter(Boolean).join(' · ')}
                       </div>
                       {pacSelec.alergias && (
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#fef2f0', color: '#e05a4a', fontSize: '0.66rem', fontWeight: 600, padding: '0.22rem 0.55rem', borderRadius: 100, marginTop: '0.35rem', fontFamily: T.font }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#fef2f0', color: '#e05a4a', fontSize: '0.75rem', fontWeight: 600, padding: '0.22rem 0.55rem', borderRadius: 100, marginTop: '0.35rem', fontFamily: T.font }}>
                           ⚠ Alérgico a {pacSelec.alergias}
                         </div>
                       )}
                     </div>
                     <button type="button" onClick={() => setForm(f => ({ ...f, pacienteId: '' }))}
-                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#bbb', fontSize: '1.1rem', lineHeight: 1, padding: 4, flexShrink: 0 }}
+                      style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6b6b6b', fontSize: '1.1rem', lineHeight: 1, padding: 4, flexShrink: 0 }}
                       title="Cambiar paciente">×</button>
                   </div>
                 ) : (
@@ -8841,7 +8840,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
             {/* Nuevo paciente inline */}
             {usarPacienteLib && (
               <div style={{ background: '#fafafa', border: '1px solid #e8e8e4', borderRadius: 12, padding: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
-                <div style={{ fontFamily: T.font, fontSize: '0.78rem', color: '#888' }}>
+                <div style={{ fontFamily: T.font, fontSize: '0.78rem', color: '#6b6b6b' }}>
                   ℹ Se creará un nuevo paciente al guardar. Podés completar sus datos después.
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
@@ -8935,7 +8934,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
             )}
             <div style={{ display: 'flex', gap: '0.75rem' }}>
               <button type="button" onClick={cerrarModal} disabled={guardando}
-                style={{ background: T.white, border: '1.5px solid #e0e0dc', borderRadius: 100, padding: '0.82rem 1.5rem', fontFamily: T.font, fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer', color: '#888', transition: 'all .15s' }}>
+                style={{ background: T.white, border: '1.5px solid #e0e0dc', borderRadius: 100, padding: '0.82rem 1.5rem', fontFamily: T.font, fontWeight: 600, fontSize: '0.88rem', cursor: 'pointer', color: '#6b6b6b', transition: 'all .15s' }}>
                 Cancelar
               </button>
               <button type="button" onClick={handleGuardar} disabled={guardando}
@@ -8963,7 +8962,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
     function Row({ label, children }) {
       return (
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-          <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#aaa', minWidth: 50, paddingTop: 2 }}>{label}</span>
+          <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b', minWidth: 50, paddingTop: 2 }}>{label}</span>
           <span style={{ fontFamily: T.font, fontSize: 13, color: T.black, wordBreak: 'break-word' }}>{children}</span>
         </div>
       )
@@ -8984,10 +8983,10 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
               </div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nombrePaciente(t)}</div>
-                <span style={{ display: 'inline-block', marginTop: 3, padding: '2px 8px', borderRadius: 100, fontSize: 10, fontWeight: 600, fontFamily: T.font, background: col.bg, color: col.text, border: `1px solid ${col.border}` }}>{t.estado}</span>
+                <span style={{ display: 'inline-block', marginTop: 3, padding: '2px 8px', borderRadius: 100, fontSize: 12, fontWeight: 600, fontFamily: T.font, background: col.bg, color: col.text, border: `1px solid ${col.border}` }}>{t.estado}</span>
               </div>
             </div>
-            <button onClick={cerrarPopup} style={{ width: 26, height: 26, background: '#f6f6f4', border: 'none', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem', color: '#888', flexShrink: 0, lineHeight: 1 }}>×</button>
+            <button onClick={cerrarPopup} style={{ width: 26, height: 26, background: '#f6f6f4', border: 'none', borderRadius: 6, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.95rem', color: '#6b6b6b', flexShrink: 0, lineHeight: 1 }}>×</button>
           </div>
           {/* details */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -9032,7 +9031,7 @@ function BackBtn({ onClick }) {
 function Cargando() {
   return (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <span style={{ fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</span>
+      <span style={{ fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</span>
     </div>
   )
 }
@@ -9515,7 +9514,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               <button key={t.key} onClick={() => setTabCobros(t.key)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '14px 18px', fontFamily: T.font, fontSize: 14, fontWeight: 600, color: sel ? T.black : T.gray4, borderBottom: sel ? `2px solid ${T.black}` : '2px solid transparent', marginBottom: -1, display: 'flex', alignItems: 'center', gap: 7 }}>
                 {t.label}
-                <span style={{ fontFamily: T.mono, fontSize: 10, background: sel ? T.black : T.gray2, color: sel ? T.white : T.gray4, border: `1px solid ${sel ? T.black : T.gray1}`, borderRadius: 100, padding: '2px 8px' }}>
+                <span style={{ fontFamily: T.mono, fontSize: 12, background: sel ? T.black : T.gray2, color: sel ? T.white : T.gray4, border: `1px solid ${sel ? T.black : T.gray1}`, borderRadius: 100, padding: '2px 8px' }}>
                   {t.count}
                 </span>
               </button>
@@ -9531,7 +9530,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             <div>
               {/* Filter bar */}
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
-                <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa' }}>Filtrar por</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b' }}>Filtrar por</span>
                 <select value={filtroOsCobros} onChange={e => setFiltroOsCobros(e.target.value)}
                   style={{ padding: '8px 28px 8px 14px', border: `1.5px solid ${filtroOsCobros ? T.black : T.gray1}`, borderRadius: 100, fontFamily: T.font, fontSize: 12, background: T.white, outline: 'none', color: T.black, cursor: 'pointer', appearance: 'none' }}>
                   <option value="">Todas las obras sociales</option>
@@ -9551,17 +9550,17 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               </div>
 
               {cargandoPendOs ? (
-                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
               ) : osFiltrados.length === 0 ? (
-                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>No hay cobros de OS pendientes</div>
+                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>No hay cobros de OS pendientes</div>
               ) : (
                 osGroupList.map(group => (
                   <div key={group.obraSocialNombre} style={{ marginBottom: 24 }}>
                     {/* Group header */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0', marginBottom: 10, borderBottom: `1px solid #e8e8e4` }}>
                       <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700 }}>{group.obraSocialNombre}</span>
-                      <span style={{ fontFamily: T.mono, fontSize: 10, background: '#f0f4f9', color: '#4a7ab0', border: '1px solid #ccdaec', borderRadius: 100, padding: '3px 10px' }}>Obra social</span>
-                      <span style={{ fontFamily: T.font, fontSize: 12, color: '#aaa', marginLeft: 'auto' }}>{group.items.length} consulta{group.items.length !== 1 ? 's' : ''} pendiente{group.items.length !== 1 ? 's' : ''}</span>
+                      <span style={{ fontFamily: T.mono, fontSize: 12, background: '#f0f4f9', color: '#4a7ab0', border: '1px solid #ccdaec', borderRadius: 100, padding: '3px 10px' }}>Obra social</span>
+                      <span style={{ fontFamily: T.font, fontSize: 12, color: '#6b6b6b', marginLeft: 'auto' }}>{group.items.length} consulta{group.items.length !== 1 ? 's' : ''} pendiente{group.items.length !== 1 ? 's' : ''}</span>
                     </div>
                     {/* Rows */}
                     {group.items.map(p => {
@@ -9571,22 +9570,22 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                           style={{ background: sel ? '#fafafa' : T.white, border: `1.5px solid ${sel ? T.black : '#e0e0dc'}`, borderRadius: 12, padding: '14px 18px', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 14, cursor: 'pointer', userSelect: 'none', transition: 'all 0.12s' }}>
                           {/* Checkbox */}
                           <div style={{ width: 22, height: 22, border: `2px solid ${sel ? T.black : '#d0d0cc'}`, borderRadius: 6, background: sel ? T.black : T.white, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, transition: 'all 0.12s' }}>
-                            {sel && <span style={{ color: T.white, fontSize: 11, fontWeight: 700, lineHeight: 1 }}>✓</span>}
+                            {sel && <span style={{ color: T.white, fontSize: 12, fontWeight: 700, lineHeight: 1 }}>✓</span>}
                           </div>
                           {/* Info */}
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{p.pacienteApellido}, {p.pacienteNombre}</div>
                             {p.descripcion && <div style={{ fontFamily: T.font, fontSize: 12, color: '#555', marginBottom: 5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.descripcion}</div>}
                             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                              {p.fecha && <span style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fmtFechaCorta(p.fecha?.toString ? p.fecha.toString() : String(p.fecha))}</span>}
-                              {p.consultorioNombre && <span style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{p.consultorioNombre}</span>}
+                              {p.fecha && <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fmtFechaCorta(p.fecha?.toString ? p.fecha.toString() : String(p.fecha))}</span>}
+                              {p.consultorioNombre && <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{p.consultorioNombre}</span>}
                             </div>
                           </div>
                           {/* Coseguro */}
                           <div style={{ textAlign: 'right', flexShrink: 0 }}>
                             {p.monto != null && Number(p.monto) > 0
-                              ? <span style={{ fontFamily: T.mono, fontSize: 11, background: '#d4f0e0', color: '#1a6b3a', border: '1px solid #a8dcc0', borderRadius: 100, padding: '3px 10px', whiteSpace: 'nowrap' }}>coseguro {fmtPesos(p.monto)}</span>
-                              : <span style={{ fontFamily: T.font, fontSize: 12, color: '#ccc' }}>Sin coseguro</span>
+                              ? <span style={{ fontFamily: T.mono, fontSize: 12, background: '#d4f0e0', color: '#1a6b3a', border: '1px solid #a8dcc0', borderRadius: 100, padding: '3px 10px', whiteSpace: 'nowrap' }}>coseguro {fmtPesos(p.monto)}</span>
+                              : <span style={{ fontFamily: T.font, fontSize: 12, color: '#6b6b6b' }}>Sin coseguro</span>
                             }
                           </div>
                         </div>
@@ -9607,9 +9606,9 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               </div>
 
               {cargandoPendPart ? (
-                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
               ) : pendientesPart.length === 0 ? (
-                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>No hay cobros particulares pendientes</div>
+                <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>No hay cobros particulares pendientes</div>
               ) : (
                 pendientesPart.map(p => {
                   const isOpen = expandedPart.has(p.ingresoId)
@@ -9630,33 +9629,33 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, marginBottom: 3 }}>{p.pacienteApellido}, {p.pacienteNombre}</div>
                           {p.descripcion && <div style={{ fontFamily: T.font, fontSize: 12, color: '#555', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 4 }}>{p.descripcion}{p.consultorioNombre ? ` · ${p.consultorioNombre}` : ''}</div>}
-                          <div style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fechaFmt}</div>
+                          <div style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{fechaFmt}</div>
                         </div>
                         <div style={{ textAlign: 'right', marginRight: 8 }}>
                           <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700 }}>{fmtPesos(p.monto)}</div>
-                          <div style={{ fontFamily: T.font, fontSize: 11, color: '#d97742', fontWeight: 600, marginTop: 2 }}>Monto original</div>
+                          <div style={{ fontFamily: T.font, fontSize: 12, color: '#d97742', fontWeight: 600, marginTop: 2 }}>Monto original</div>
                         </div>
-                        <span style={{ color: '#ccc', fontSize: 14, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.18s', display: 'inline-block' }}>›</span>
+                        <span style={{ color: '#6b6b6b', fontSize: 14, transform: isOpen ? 'rotate(90deg)' : 'none', transition: 'transform 0.18s', display: 'inline-block' }}>›</span>
                       </div>
                       {/* Body */}
                       {isOpen && (
                         <div onClick={e => e.stopPropagation()} style={{ padding: '16px 18px', borderTop: `1px solid #f0f0ec`, background: '#fafafa', display: 'flex', flexDirection: 'column', gap: 14 }}>
                           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: 12 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Fecha del cobro *</label>
+                              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Fecha del cobro *</label>
                               <FechaInput value={f.fecha ?? ''}
                                 onChange={e => setFormsPart(prev => ({ ...prev, [p.ingresoId]: { ...prev[p.ingresoId], fecha: e.target.value } }))}
                                 style={{ padding: '10px 12px', borderRadius: 9, fontSize: 14 }} />
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Monto cobrado *</label>
+                              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Monto cobrado *</label>
                               <MontoInput value={f.monto ?? ''}
                                 onChange={e => setFormsPart(prev => ({ ...prev, [p.ingresoId]: { ...prev[p.ingresoId], monto: e.target.value } }))}
                                 style={{ padding: '10px 12px', borderRadius: 9, fontSize: 14 }} />
-                              {p.monto != null && <span style={{ fontFamily: T.font, fontSize: 11, color: '#aaa' }}>Pre-cargado con <strong style={{ color: '#d97742' }}>{fmtPesos(p.monto)}</strong> · podés modificarlo</span>}
+                              {p.monto != null && <span style={{ fontFamily: T.font, fontSize: 12, color: '#6b6b6b' }}>Pre-cargado con <strong style={{ color: '#d97742' }}>{fmtPesos(p.monto)}</strong> · podés modificarlo</span>}
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Medio de pago</label>
+                              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Medio de pago</label>
                               <select value={f.medioPagoId ?? ''}
                                 onChange={e => setFormsPart(prev => ({ ...prev, [p.ingresoId]: { ...prev[p.ingresoId], medioPagoId: e.target.value } }))}
                                 style={{ padding: '10px 12px', border: '1.5px solid #e0e0dc', borderRadius: 9, fontFamily: T.font, fontSize: 14, background: T.white, outline: 'none', color: f.medioPagoId ? T.black : T.gray4, cursor: 'pointer', appearance: 'none' }}>
@@ -9684,26 +9683,26 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
           <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: T.white, borderTop: `1px solid ${T.gray1}`, padding: '16px 24px', zIndex: 20 }}>
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'auto 1fr 1fr 1fr 1fr auto', gap: 14, alignItems: 'start', maxWidth: 1200 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <span style={{ visibility: 'hidden', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em' }}>&nbsp;</span>
+                <span style={{ visibility: 'hidden', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em' }}>&nbsp;</span>
                 <div>
                   <span style={{ fontFamily: T.font, fontSize: 17, fontWeight: 700, lineHeight: 1 }}>{selCount} consulta{selCount !== 1 ? 's' : ''}</span>
                   <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginLeft: 5 }}>seleccionada{selCount !== 1 ? 's' : ''}</span>
                 </div>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Fecha del cobro *</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Fecha del cobro *</label>
                 <FechaInput value={formCobroOs.fecha}
                   onChange={e => setFormCobroOs(f => ({ ...f, fecha: e.target.value }))}
                   style={{ padding: '10px 12px', borderRadius: 9, fontSize: 14, height: 40 }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Monto recibido *</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Monto recibido *</label>
                 <MontoInput value={formCobroOs.monto}
                   onChange={e => setFormCobroOs(f => ({ ...f, monto: e.target.value }))}
                   style={{ padding: '10px 12px', borderRadius: 9, fontSize: 14, height: 40 }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Medio de pago *</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Medio de pago *</label>
                 <select value={formCobroOs.medioPagoId}
                   onChange={e => setFormCobroOs(f => ({ ...f, medioPagoId: e.target.value }))}
                   style={{ padding: '10px 12px', border: `1.5px solid ${T.gray1}`, borderRadius: 9, fontFamily: T.font, fontSize: 14, background: T.white, outline: 'none', color: formCobroOs.medioPagoId ? T.black : T.gray5, boxSizing: 'border-box', height: 40, appearance: 'none' }}>
@@ -9712,13 +9711,13 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                 </select>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Descripción (opcional)</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Descripción (opcional)</label>
                 <input type="text" value={formCobroOs.descripcion}
                   onChange={e => setFormCobroOs(f => ({ ...f, descripcion: e.target.value }))}
                   style={{ padding: '10px 12px', border: `1.5px solid ${T.gray1}`, borderRadius: 9, fontFamily: T.font, fontSize: 14, background: T.white, outline: 'none', color: T.black, boxSizing: 'border-box', height: 40 }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <span style={{ visibility: 'hidden', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em' }}>&nbsp;</span>
+                <span style={{ visibility: 'hidden', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em' }}>&nbsp;</span>
                 <button onClick={registrarCobroOs} disabled={!canRegistrarOs}
                   style={{ background: canRegistrarOs ? T.black : '#d0d0cc', color: T.white, border: 'none', borderRadius: 100, padding: '0 22px', height: 40, fontFamily: T.font, fontWeight: 700, fontSize: 14, cursor: canRegistrarOs ? 'pointer' : 'not-allowed', whiteSpace: 'nowrap' }}>
                   {guardandoCobroOs ? 'Registrando…' : `Registrar cobro · ${selCount} consulta${selCount !== 1 ? 's' : ''}`}
@@ -9770,7 +9769,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
         </div>
         <div style={{ flex: 1, overflowY: 'auto', padding: isMobile ? '4px 16px 24px' : '8px 24px 24px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {cargandoAnual ? (
-            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : (
             <>
               <DashBarChart datos={estAnuales} isMobile={isMobile} titulo="Ingresos últimos 12 meses" valorField="ingresosTotales" resumenTipo="suma" />
@@ -9856,7 +9855,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
           {/* ── Toolbar (mobile: input arriba, filtros+count abajo) ── */}
           <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: 10, marginBottom: 20, flexShrink: 0 }}>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', flex: isMobile ? 'none' : 1, maxWidth: isMobile ? 'none' : 400, width: '100%' }}>
-              <span style={{ position: 'absolute', left: 12, color: '#bbb', fontSize: 15, lineHeight: 1, pointerEvents: 'none' }}>⌕</span>
+              <span style={{ position: 'absolute', left: 12, color: '#6b6b6b', fontSize: 15, lineHeight: 1, pointerEvents: 'none' }}>⌕</span>
               <input value={buscarMov} onChange={e => setBuscarMov(e.target.value)} placeholder="Buscar por paciente o descripción…"
                 style={{ width: '100%', padding: '10px 14px 10px 36px', border: `1px solid ${T.gray1}`, borderRadius: 10, fontFamily: T.font, fontSize: 13, background: T.white, outline: 'none', color: T.black, letterSpacing: '0.02em', boxSizing: 'border-box' }} />
             </div>
@@ -9876,23 +9875,23 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                   )
                 })}
               </div>
-              {metaMov && <span style={{ fontFamily: T.mono, fontSize: 11, color: T.gray4, letterSpacing: '0.06em', marginLeft: isMobile ? 0 : 'auto', whiteSpace: 'nowrap' }}>{metaMov.totalElements} movimientos</span>}
+              {metaMov && <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', marginLeft: isMobile ? 0 : 'auto', whiteSpace: 'nowrap' }}>{metaMov.totalElements} movimientos</span>}
             </div>
           </div>
 
           {/* ── List ── */}
           <div style={{ flex: 1, overflowY: 'auto' }}>
             {cargandoMovs ? (
-              <div style={{ padding: '4rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+              <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
             ) : movGroups.length === 0 ? (
-              <div style={{ padding: '4rem', textAlign: 'center', fontSize: 10, letterSpacing: '0.15em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{buscarMov ? 'Sin resultados' : 'Sin movimientos'}</div>
+              <div style={{ padding: '4rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{buscarMov ? 'Sin resultados' : 'Sin movimientos'}</div>
             ) : (
               <div>
                 {movGroups.map(group => (
                   <div key={group.fecha} style={{ marginBottom: 20 }}>
                     {/* Date label with extending line */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                      <span style={{ fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#aaa', whiteSpace: 'nowrap', flexShrink: 0 }}>{fmtGrupoFecha(group.fecha)}</span>
+                      <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b', whiteSpace: 'nowrap', flexShrink: 0 }}>{fmtGrupoFecha(group.fecha)}</span>
                       <div style={{ flex: 1, height: 1, background: '#e8e8e4' }} />
                     </div>
                     {/* Rows */}
@@ -9916,14 +9915,14 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                               {m.descripcion}
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontFamily: T.mono, fontSize: 9, padding: '2px 8px', borderRadius: 100, background: badge.bg, color: badge.color, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 500 }}>
+                              <span style={{ fontFamily: T.mono, fontSize: 12, padding: '2px 8px', borderRadius: 100, background: badge.bg, color: badge.color, letterSpacing: '0.06em', textTransform: 'uppercase', fontWeight: 500 }}>
                                 {badge.label}
                               </span>
                               {tipoTxt && (
-                                <span style={{ fontFamily: T.mono, fontSize: 10, color: '#aaa', letterSpacing: '0.06em' }}>{tipoTxt}</span>
+                                <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.06em' }}>{tipoTxt}</span>
                               )}
                               {m.consultorioNombre && (
-                                <span style={{ fontFamily: T.mono, fontSize: 10, color: '#bbb', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{m.consultorioNombre}</span>
+                                <span style={{ fontFamily: T.mono, fontSize: 12, color: '#6b6b6b', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{m.consultorioNombre}</span>
                               )}
                             </div>
                           </div>
@@ -10009,7 +10008,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               gap: isMobile ? 20 : 24, boxShadow: '0 4px 20px rgba(0,0,0,0.1)', position: 'relative', overflow: 'hidden',
             }}>
               <div style={{ flex: 1, minWidth: 0 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 9.5, letterSpacing: '0.24em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)' }}>
                   Balance del mes · Ingreso − Egreso
                 </span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 10, flexWrap: 'wrap' }}>
@@ -10067,7 +10066,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             const mostrarVarIngreso = kpi.variacion === 'auto' && resumen?.variacionPct != null && resumen.variacionPct >= 0
             return (
               <div key={kpi.label} style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4 }}>{kpi.label}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>{kpi.label}</span>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
                   <span style={{ fontFamily: T.font, fontSize: 22, fontWeight: 400, color: T.gray4, letterSpacing: '-0.02em', lineHeight: 1 }}>$</span>
                   <span style={{ fontFamily: T.font, fontSize: 28, fontWeight: 800, color: kpi.color ?? T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
@@ -10077,7 +10076,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>{kpi.sub}</span>
                   {mostrarVarIngreso && (
-                    <span style={{ fontFamily: T.font, fontSize: 11, color: '#16a34a', fontWeight: 700 }}>↑ vs {MESES_LABEL[(mes - 2 + 12) % 12].toLowerCase()}</span>
+                    <span style={{ fontFamily: T.font, fontSize: 12, color: '#16a34a', fontWeight: 700 }}>↑ vs {MESES_LABEL[(mes - 2 + 12) % 12].toLowerCase()}</span>
                   )}
                 </div>
               </div>
@@ -10094,10 +10093,10 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
           {/* Card izquierda: Cobros pendientes */}
           {!cargando && pendientes.length === 0 ? (
             <div style={{ background: T.white, border: '1px solid #e0e0dc', borderLeft: '4px solid #e0e0dc', borderRadius: 16, padding: isMobile ? '18px 20px' : '22px 26px', display: 'flex', alignItems: 'flex-start', gap: '1.4rem', opacity: 0.6 }}>
-              <span style={{ fontFamily: T.font, fontSize: '2.8rem', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, color: '#ccc', flexShrink: 0, minWidth: 44 }}>0</span>
+              <span style={{ fontFamily: T.font, fontSize: '2.8rem', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1, color: '#6b6b6b', flexShrink: 0, minWidth: 44 }}>0</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: '#aaa', marginBottom: '0.25rem' }}>Sin cobros pendientes</div>
-                <div style={{ fontFamily: T.mono, fontSize: '0.52rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#bbb' }}>Todo al día ✓</div>
+                <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: '#6b6b6b', marginBottom: '0.25rem' }}>Sin cobros pendientes</div>
+                <div style={{ fontFamily: T.mono, fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b6b6b' }}>Todo al día ✓</div>
               </div>
             </div>
           ) : (
@@ -10110,7 +10109,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, marginBottom: '0.35rem' }}>Cobros pendientes</div>
-                <div style={{ fontFamily: T.mono, fontSize: '0.52rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#bbb', marginBottom: !cargando && breakdownPendientes.length > 0 ? '0.85rem' : 0 }}>
+                <div style={{ fontFamily: T.mono, fontSize: '0.75rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#6b6b6b', marginBottom: !cargando && breakdownPendientes.length > 0 ? '0.85rem' : 0 }}>
                   {MESES_LABEL[mes - 1]} {año} · solo este mes
                 </div>
                 {!cargando && breakdownPendientes.length > 0 && (
@@ -10129,7 +10128,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                   </div>
                 )}
               </div>
-              <span style={{ color: '#ccc', fontSize: '1.3rem', marginTop: '0.2rem', flexShrink: 0 }}>→</span>
+              <span style={{ color: '#6b6b6b', fontSize: '1.3rem', marginTop: '0.2rem', flexShrink: 0 }}>→</span>
             </button>
           )}
 
@@ -10139,7 +10138,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 10px rgba(0,0,0,0.10)' }}
             style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', background: T.black, color: T.white, borderRadius: 16, padding: isMobile ? '18px 20px' : '22px 26px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12, boxShadow: '0 2px 10px rgba(0,0,0,0.10)', transition: 'all .15s', minHeight: isMobile ? 'auto' : 140 }}>
             <div>
-              <div style={{ fontFamily: T.mono, fontSize: '0.55rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', marginBottom: 10 }}>
+              <div style={{ fontFamily: T.mono, fontSize: '0.75rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', marginBottom: 10 }}>
                 Detalle del mes
               </div>
               <div style={{ fontFamily: T.font, fontSize: isMobile ? 18 : 20, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2 }}>
@@ -10149,7 +10148,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
                 Ingresos, cobros y egresos, con búsqueda y filtros.
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, fontFamily: T.mono, fontSize: 10, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.65)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.65)' }}>
               Abrir <span style={{ fontSize: 16 }}>→</span>
             </div>
           </button>
@@ -10167,11 +10166,11 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             return (
               <div key={titulo} style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 200 }}>
                 <div style={{ padding: '16px 22px 0', display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexShrink: 0 }}>
-                  <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: T.gray3 }}>{titulo}</span>
+                  <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3 }}>{titulo}</span>
                   <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>{cargando ? '—' : fmtPesos(total)}</span>
                 </div>
                 <div style={{ flex: 1, display: 'flex', alignItems: 'center', minWidth: 0, width: '100%' }}>
-                  {cargando && <div style={{ padding: '0 20px', fontSize: 11, color: T.gray4, fontFamily: T.font }}>Cargando…</div>}
+                  {cargando && <div style={{ padding: '0 20px', fontSize: 12, color: T.gray4, fontFamily: T.font }}>Cargando…</div>}
                   {!cargando && items.length === 0 && <EmptyChart />}
                   {!cargando && items.length > 0 && <PieChart items={items} />}
                 </div>
@@ -10185,11 +10184,11 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
       <div style={{ padding: isMobile ? '0 16px 20px' : '0 24px 20px', flexShrink: 0 }}>
         <div style={{ background: T.white, borderRadius: 12, border: `1px solid ${T.gray1}`, boxShadow: '0 1px 4px rgba(0,0,0,0.04)', padding: isMobile ? '16px 18px' : '20px 24px', display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-            <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: T.gray3 }}>Evolución anual · Ingresos</span>
-            <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, letterSpacing: '-0.005em' }}>Últimos 12 meses · no depende del selector de mes</span>
+            <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3 }}>Evolución anual · Ingresos</span>
+            <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, letterSpacing: '-0.005em' }}>Últimos 12 meses · no depende del selector de mes</span>
           </div>
           {cargandoAnual ? (
-            <div style={{ padding: '2rem', textAlign: 'center', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+            <div style={{ padding: '2rem', textAlign: 'center', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Cargando…</div>
           ) : (
             <DashBarChart datos={estAnuales} isMobile={isMobile} titulo="" valorField="ingresosTotales" resumenTipo="suma" />
           )}
@@ -10208,20 +10207,20 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             <span style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black, letterSpacing: '-0.02em' }}>Nuevo ingreso</span>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Descripción *</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Descripción *</label>
               <input value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
                      placeholder="Ej: Honorarios sesión particular"
                      style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black }} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Monto *</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Monto *</label>
               <MontoInput value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))}
                      style={{ fontSize: 13, borderRadius: 8, padding: '8px 12px' }} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Medio de pago *</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Medio de pago *</label>
               <select value={form.medioPagoId} onChange={e => setForm(f => ({ ...f, medioPagoId: e.target.value }))}
                       style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black, background: T.white }}>
                 <option value="">Seleccionar…</option>
@@ -10230,7 +10229,7 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Consultorio *</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Consultorio *</label>
               <select value={form.consultorioId} onChange={e => setForm(f => ({ ...f, consultorioId: e.target.value }))}
                       style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black, background: T.white }}>
                 <option value="">Seleccionar…</option>
@@ -10261,26 +10260,26 @@ function VistaFinanzas({ apiFetch, onIrAConsulta, mesInicial, subVistaInicial, o
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Fecha *</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Fecha *</label>
                 <FechaInput value={formEgreso.fecha} onChange={e => setFormEgreso(f => ({ ...f, fecha: e.target.value }))}
                        style={{ fontSize: 13, borderRadius: 8, padding: '8px 12px' }} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Monto *</label>
+                <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Monto *</label>
                 <MontoInput value={formEgreso.monto} onChange={e => setFormEgreso(f => ({ ...f, monto: e.target.value }))}
                        style={{ fontSize: 13, borderRadius: 8, padding: '8px 12px' }} />
               </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Descripción</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Descripción</label>
               <input value={formEgreso.descripcion} onChange={e => setFormEgreso(f => ({ ...f, descripcion: e.target.value }))}
                      placeholder="Ej: Materiales, alquiler, insumos…"
                      style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black }} />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>Consultorio *</label>
+              <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.gray4 }}>Consultorio *</label>
               <select value={formEgreso.consultorioId} onChange={e => setFormEgreso(f => ({ ...f, consultorioId: e.target.value }))}
                       style={{ fontFamily: T.font, fontSize: 13, border: `1px solid ${T.gray1}`, borderRadius: 8, padding: '8px 12px', outline: 'none', color: T.black, background: T.white }}>
                 <option value="">Seleccionar…</option>
@@ -10325,7 +10324,7 @@ function CobroOsCard({ c, fmtPesos, onAbrir, onEliminar }) {
     >
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>{c.obraSocialNombre}{c.consultorioNombre ? ` · ${c.consultorioNombre}` : ''}</span>
-        <span style={{ fontFamily: T.mono, fontSize: 10, color: T.gray4, letterSpacing: '0.08em' }}>{c.fecha} · {c.cantidadIngresos} {c.cantidadIngresos === 1 ? 'consulta' : 'consultas'}{c.medioPagoNombre ? ` · ${c.medioPagoNombre}` : ''}</span>
+        <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em' }}>{c.fecha} · {c.cantidadIngresos} {c.cantidadIngresos === 1 ? 'consulta' : 'consultas'}{c.medioPagoNombre ? ` · ${c.medioPagoNombre}` : ''}</span>
       </div>
       <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 600, color: T.black, flexShrink: 0 }}>{fmtPesos(c.montoRecibido)}</span>
       <button onClick={e => { e.stopPropagation(); onEliminar() }}
@@ -10356,25 +10355,25 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
          onClick={e => e.target === e.currentTarget && onCerrar()}>
       <div style={{ background: T.white, borderRadius: 16, width: 'min(560px, 100%)', maxHeight: '92vh', overflowY: 'auto', padding: 24, display: 'flex', flexDirection: 'column', gap: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.18)' }}>
         {cargando || !detalle ? (
-          <div style={{ padding: '2rem', textAlign: 'center', fontSize: 11, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+          <div style={{ padding: '2rem', textAlign: 'center', fontSize: 12, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
         ) : (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <div>
-                <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4 }}>Cobro de obra social</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Cobro de obra social</span>
                 <div style={{ fontFamily: T.font, fontSize: 18, fontWeight: 700, color: T.black, letterSpacing: '-0.02em', marginTop: 4 }}>{detalle.obraSocialNombre}</div>
-                <div style={{ fontFamily: T.mono, fontSize: 10, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{detalle.fecha}{detalle.consultorioNombre ? ` · ${detalle.consultorioNombre}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{detalle.fecha}{detalle.consultorioNombre ? ` · ${detalle.consultorioNombre}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
               </div>
               <button onClick={onCerrar} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: T.gray4, padding: 4 }}>×</button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, background: T.gray2, borderRadius: 10, padding: '12px 14px' }}>
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Monto recibido</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Monto recibido</div>
                 <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, marginTop: 2 }}>{fmtPesos(detalle.montoRecibido)}</div>
               </div>
               <div>
-                <div style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Consultas cubiertas</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Consultas cubiertas</div>
                 <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, marginTop: 2 }}>{detalle.ingresos.length}</div>
               </div>
             </div>
@@ -10384,7 +10383,7 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
             )}
 
             <div>
-              <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: T.gray4 }}>Consultas cubiertas ({detalle.ingresos.length})</span>
+              <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Consultas cubiertas ({detalle.ingresos.length})</span>
               <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {detalle.ingresos.map(i => (
                   <div key={i.ingresoId} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 10px', background: T.gray2, borderRadius: 6 }}>
@@ -10394,9 +10393,9 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
                         {!i.pacienteApellido && (i.descripcion || 'Sin descripción')}
                       </div>
                       {i.pacienteApellido && i.descripcion && (
-                        <div style={{ fontFamily: T.font, fontSize: 11, color: T.gray4, lineHeight: 1.3, marginTop: 1 }}>{i.descripcion}</div>
+                        <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, lineHeight: 1.3, marginTop: 1 }}>{i.descripcion}</div>
                       )}
-                      <div style={{ fontFamily: T.mono, fontSize: 9, color: T.gray4, letterSpacing: '0.06em', marginTop: 2 }}>{i.fecha}</div>
+                      <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', marginTop: 2 }}>{i.fecha}</div>
                     </div>
                     <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black, alignSelf: 'center' }}>{fmtPesos(i.monto)}</span>
                   </div>
@@ -10529,7 +10528,7 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
             <div style={{ maxWidth: 720, margin: '0 auto' }}>
               <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 12, padding: '14px 18px', display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Obra social *</label>
+                  <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Obra social *</label>
                   <select value={form.obraSocialId} onChange={e => setForm(f => ({ ...f, obraSocialId: e.target.value }))}
                     style={{ width: '100%', marginTop: 7, fontFamily: T.font, fontSize: 15, border: '1px solid #e0e0dc', borderRadius: 10, padding: '13px 16px', outline: 'none', color: form.obraSocialId ? T.black : T.gray5, background: T.white, boxSizing: 'border-box', appearance: 'none' }}>
                     <option value="">Seleccionar…</option>
@@ -10537,7 +10536,7 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
                   </select>
                 </div>
                 <div>
-                  <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Consultorio *</label>
+                  <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Consultorio *</label>
                   <select value={form.consultorioId} onChange={e => setForm(f => ({ ...f, consultorioId: e.target.value }))}
                     style={{ width: '100%', marginTop: 7, fontFamily: T.font, fontSize: 15, border: '1px solid #e0e0dc', borderRadius: 10, padding: '13px 16px', outline: 'none', color: form.consultorioId ? T.black : T.gray5, background: T.white, boxSizing: 'border-box', appearance: 'none' }}>
                     <option value="">Seleccionar…</option>
@@ -10559,18 +10558,18 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
                 ) : (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
-                      <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>
+                      <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
                         Consultas pendientes ({pendientes.length})
                       </span>
                       {pendientes.length > 0 && (
                         <button type="button" onClick={toggleTodos}
-                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: T.mono, fontSize: 9, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray4, padding: 0, textDecoration: 'underline' }}>
+                          style={{ background: 'none', border: 'none', cursor: 'pointer', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, padding: 0, textDecoration: 'underline' }}>
                           {seleccionados.size === pendientes.length ? 'Desmarcar todos' : 'Marcar todos'}
                         </button>
                       )}
                     </div>
                     {cargandoPend ? (
-                      <div style={{ padding: '24px', textAlign: 'center', fontSize: 11, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+                      <div style={{ padding: '24px', textAlign: 'center', fontSize: 12, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
                     ) : pendientes.length === 0 ? (
                       <div style={{ padding: '32px 16px', textAlign: 'center', fontSize: 12, color: T.gray4, fontFamily: T.font, background: T.gray2, borderRadius: 8 }}>
                         Esta obra social no tiene consultas pendientes de cobro.
@@ -10607,10 +10606,10 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
               <div style={{ maxWidth: 720, margin: '0 auto', padding: isMobile ? '12px 16px' : '14px 24px', display: 'flex', flexDirection: 'column', gap: 10 }}>
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                  <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>
+                  <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
                     Datos del cobro
                   </span>
-                  <span style={{ fontFamily: T.font, fontSize: 11, color: T.gray4 }}>
+                  <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>
                     {seleccionados.size > 0
                       ? `${seleccionados.size} ${seleccionados.size === 1 ? 'consulta seleccionada' : 'consultas seleccionadas'}`
                       : 'Tildá las consultas que cubre este pago'}
@@ -10619,18 +10618,18 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
 
                 <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'minmax(140px, 1fr) minmax(140px, 1fr) minmax(160px, 1fr) minmax(180px, 1.4fr)', gap: 10 }}>
                   <div>
-                    <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Fecha *</label>
+                    <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Fecha *</label>
                     <FechaInput value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))}
                       style={{ marginTop: 7, fontSize: 15, borderRadius: 10, padding: '13px 16px' }} />
                   </div>
                   <div>
-                    <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Monto *</label>
+                    <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Monto *</label>
                     <MontoInput value={form.montoRecibido}
                       onChange={e => setForm(f => ({ ...f, montoRecibido: e.target.value }))}
                       style={{ marginTop: 7, fontSize: 15, borderRadius: 10, padding: '13px 16px' }} />
                   </div>
                   <div>
-                    <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Medio *</label>
+                    <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Medio *</label>
                     <select value={form.medioPagoId} onChange={e => setForm(f => ({ ...f, medioPagoId: e.target.value }))} required
                       style={{ width: '100%', marginTop: 7, fontFamily: T.font, fontSize: 15, border: '1px solid #e0e0dc', borderRadius: 10, padding: '13px 16px', outline: 'none', color: form.medioPagoId ? T.black : T.gray5, background: T.white, boxSizing: 'border-box', appearance: 'none' }}>
                       <option value="" disabled>Seleccionar…</option>
@@ -10638,7 +10637,7 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
                     </select>
                   </div>
                   <div style={{ gridColumn: isMobile ? '1 / -1' : 'auto' }}>
-                    <label style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#999' }}>Notas</label>
+                    <label style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Notas</label>
                     <input value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
                       placeholder="Ej: comprobante 1234"
                       style={{ width: '100%', marginTop: 7, fontFamily: T.font, fontSize: 15, border: '1px solid #e0e0dc', borderRadius: 10, padding: '13px 16px', outline: 'none', color: T.black, boxSizing: 'border-box' }} />
@@ -10669,12 +10668,12 @@ function VistaNuevoCobroOs({ apiFetch, obrasSociales, consultorios, mediosPago, 
                 <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, lineHeight: 1.5 }}>Estas son las consultas particulares pendientes de cobro. Por ahora se muestran a modo informativo.</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontFamily: T.mono, fontSize: 9, letterSpacing: '0.12em', textTransform: 'uppercase', color: T.gray4 }}>
+                <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>
                   Consultas pendientes ({pendientesPart.length})
                 </span>
               </div>
               {cargandoPart ? (
-                <div style={{ padding: '24px', textAlign: 'center', fontSize: 11, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
+                <div style={{ padding: '24px', textAlign: 'center', fontSize: 12, color: T.gray5, fontFamily: T.font }}>Cargando…</div>
               ) : pendientesPart.length === 0 ? (
                 <div style={{ padding: '32px 16px', textAlign: 'center', fontSize: 12, color: T.gray4, fontFamily: T.font, background: T.gray2, borderRadius: 8 }}>
                   No hay consultas particulares pendientes de cobro.
