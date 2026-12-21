@@ -765,7 +765,7 @@ function Btn({ variant = 'default', size = 'default', fullWidth = false, disable
 
   const h  = size === 'sm' ? 32 : size === 'lg' ? 44 : 36
   const px = size === 'sm' ? 16 : size === 'lg' ? 32 : 20
-  const fs = size === 'sm' ? 12 : 13
+  const fs = 12
 
   const styles = {
     default:     { bg: hov ? T.white : T.black,  color: hov ? T.black : T.white,  border: T.black  },
@@ -1258,10 +1258,10 @@ function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'Eliminar'
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       onClick={onCancel}>
-      <div style={{ background: T.white, border: `1px solid ${T.gray1}`, padding: '28px 32px', maxWidth: 380, width: '90%', display: 'flex', flexDirection: 'column', gap: 20, borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
+      <div style={{ background: T.white, border: `1px solid ${T.gray1}`, padding: '28px clamp(20px, 6vw, 32px)', maxWidth: 380, width: '90%', display: 'flex', flexDirection: 'column', gap: 20, borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.12)' }}
         onClick={e => e.stopPropagation()}>
         <span style={{ fontFamily: T.font, fontSize: 14, color: T.black, lineHeight: 1.5 }}>{message}</span>
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           <Btn variant="outline" onClick={onCancel}>Cancelar</Btn>
           <Btn variant={confirmVariant} onClick={onConfirm}>{confirmLabel}</Btn>
         </div>
@@ -4741,6 +4741,10 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
   const { openConfirm, dialog }             = useConfirm()
   const { openAlert,   dialog: alertDialog } = useAlert()
   const [guardando,      setGuardando]      = useState(false)
+  // Valores con los que abrió el formulario, para avisar si se sale con cambios sin guardar.
+  // Se comparan sólo los campos que escribe el profesional: fecha, consultorio y obra social
+  // se completan solos al cargar y darían falsos avisos.
+  const formInicialRef = useRef(form)
   // Estado del cobro para PARTICULAR. 3 opciones explícitas:
   //   'cobrar'              → cobrado YA, monto > 0 y medio de pago obligatorios
   //   'pendiente_con_monto' → pendiente pero el monto se sabe (monto > 0, medio NO se carga ahora)
@@ -5064,13 +5068,21 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
     </div>
   )
 
+  const hayCambiosSinGuardar = archivos.length > 0 ||
+    ['motivo', 'descripcion', 'monto'].some(k => String(form[k] ?? '') !== String(formInicialRef.current[k] ?? ''))
+  async function salir() {
+    if (hayCambiosSinGuardar && !await openConfirm('Tenés cambios sin guardar. Si salís, se pierden.', { confirmLabel: 'Salir sin guardar' })) return
+    onVolver()
+  }
+  const textoGuardar = guardando ? 'Guardando…' : modoEdicion ? 'Guardar cambios' : 'Guardar consulta'
+
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
 
-      {/* ── header sticky ── */}
+      {/* ── header sticky ── (en mobile el guardar va sólo en la barra fija de abajo) */}
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: isMobile ? '10px 14px' : '1rem 2rem', borderBottom: `1px solid ${T.gray1}`, background: T.white, gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-          <BackBtn onClick={onVolver} />
+          <BackBtn onClick={salir} />
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           {modoEdicion && (
@@ -5079,16 +5091,18 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
               Anular
             </button>
           )}
-          {!modoEdicion && !isMobile && (
-            <button type="button" onClick={onVolver}
+          {(!modoEdicion || isMobile) && (
+            <button type="button" onClick={salir}
               style={{ background: 'transparent', border: 'none', color: T.gray3, fontSize: '0.85rem', fontWeight: 600, cursor: 'pointer', padding: '0.8rem 1rem', fontFamily: T.font }}>
               Cancelar
             </button>
           )}
-          <button type="button" onClick={handleGuardar} disabled={guardando}
-            style={{ background: T.black, color: T.white, border: 'none', borderRadius: 100, padding: '0.85rem 2rem', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', fontFamily: T.font, opacity: guardando ? 0.6 : 1 }}>
-            {guardando ? 'Guardando…' : modoEdicion ? 'Guardar cambios' : 'Guardar consulta'}
-          </button>
+          {!isMobile && (
+            <button type="button" onClick={handleGuardar} disabled={guardando}
+              style={{ background: T.black, color: T.white, border: 'none', borderRadius: 100, padding: '0.85rem 2rem', fontWeight: 700, fontSize: '0.88rem', cursor: 'pointer', fontFamily: T.font, opacity: guardando ? 0.6 : 1 }}>
+              {textoGuardar}
+            </button>
+          )}
         </div>
       </div>
 
@@ -5352,7 +5366,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
           {modoEdicion && (
             <Btn variant="outline" onClick={handleEliminar} disabled={guardando} fullWidth>Eliminar</Btn>
           )}
-          <Btn onClick={handleGuardar} disabled={guardando} fullWidth>{guardando ? 'Guardando…' : 'Guardar'}</Btn>
+          <Btn onClick={handleGuardar} disabled={guardando} fullWidth>{textoGuardar}</Btn>
         </div>
       )}
 
