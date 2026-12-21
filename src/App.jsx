@@ -3438,14 +3438,14 @@ function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panelTitulo,
 
       <div style={{ flex: 1, overflow: 'hidden', padding: isMobile ? '12px 16px 96px' : '20px 32px 24px', display: 'flex', flexDirection: 'column' }}>
 
-        {/* Search + add button en la misma fila */}
+        {/* Search (+ botón de alta cuando está embebida: sin PageBar no hay otro) */}
         <div style={{ padding: '0 0 18px', display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', border: `1px solid ${T.gray1}`, height: 48, paddingLeft: 18, flex: 1, borderRadius: 12, background: T.white, boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }}>
             <span style={{ fontSize: 15, color: T.gray3, marginRight: 10, lineHeight: 1 }}>⌕</span>
             <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder={searchPlaceholder || 'Buscar…'}
               style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 14, fontFamily: T.font, color: T.black, letterSpacing: '0.01em', width: '100%', paddingRight: 16 }} />
           </div>
-          {!isMobile && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
+          {!isMobile && embedded && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
