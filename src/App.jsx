@@ -764,7 +764,7 @@ function Btn({ variant = 'default', size = 'default', fullWidth = false, disable
 
   const h  = size === 'sm' ? 32 : size === 'lg' ? 44 : 36
   const px = size === 'sm' ? 16 : size === 'lg' ? 32 : 20
-  const fs = size === 'sm' ? 10 : 11
+  const fs = size === 'sm' ? 12 : 13
 
   const styles = {
     default:     { bg: hov ? T.white : T.black,  color: hov ? T.black : T.white,  border: T.black  },
