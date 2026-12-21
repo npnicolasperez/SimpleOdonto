@@ -5562,7 +5562,7 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                 <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{capitalizar(c.consultorioNombre)}</span>
               )}
               <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4 }}>{fmtFecha(c.fecha || c.dateCreated)}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4, whiteSpace: 'nowrap' }}>{fmtFecha(c.fecha || c.dateCreated)}</span>
                 <span style={{ fontSize: 12, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
               </span>
               {c.cantidadEdiciones > 0 && (
@@ -5856,7 +5856,7 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
       style={{ padding: '14px 16px', borderBottom: last ? 'none' : `1px solid ${T.gray2}`, display: 'flex', gap: 20, background: hov ? T.gray2 : 'transparent', transition: 'background 0.1s', cursor: 'pointer' }}
     >
       <div style={{ flexShrink: 0, width: 90 }}>
-        <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
+        <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         {a.consultorioNombre && (
           <div style={{ marginTop: 4, fontSize: 12, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontWeight: 500 }}>
             {capitalizar(a.consultorioNombre)}
@@ -6329,7 +6329,7 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
           {a.consultorioNombre && (
             <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{capitalizar(a.consultorioNombre)}</div>
           )}
-          <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em', whiteSpace: 'nowrap' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         </div>
 
         {/* Columna derecha: monto + indicador (checkbox en modo seleccionable, "Cobro pendiente" en modo normal) */}

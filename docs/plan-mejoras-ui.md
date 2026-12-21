@@ -248,7 +248,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Agregar og:image para WhatsApp (L10)
 - [x] Mobile: área táctil mínima de 44×44 px en menú, flechas, chips y botones (M4)
 - [x] Mobile: un solo botón “Guardar consulta” fijo abajo y “Cancelar” visible arriba (M5)
-- [ ] Mobile: fechas de la historia clínica sin cortarse en dos líneas (M10)
+- [x] Mobile: fechas de la historia clínica sin cortarse en dos líneas (M10) — se mantiene DD/MM/AAAA (formato estándar de la app) en lugar del corto DD/MM/AA
 
 **Etapa 2 — Navegación y consistencia (2–4 semanas)**
 
