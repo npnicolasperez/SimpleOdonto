@@ -239,7 +239,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [ ] Footer con Privacidad, Términos y contacto (L3) — mail de contacto hecho; los links legales salen cuando el abogado apruebe los textos
 - [x] Contraste y tamaño mínimo de 12 px en textos grises (L6, F5)
 - [x] Alergias como alerta roja en la ficha y en nueva consulta
-- [ ] Unificar formatos de fecha (DD/MM/AAAA) y montos
+- [x] Unificar formatos de fecha (DD/MM/AAAA) y montos
 - [ ] Capitalizar nombres de pacientes, consultorios y usuario al guardar
 - [ ] Corregir “19 De Diciembre De 2026”
 - [ ] Fecha de hoy y consultorio habitual como default en consulta y turno

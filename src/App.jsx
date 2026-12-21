@@ -385,10 +385,22 @@ function anguloHaciaLinea(ix, iy, a, midx, midy) {
   return d1 <= d2 ? a : a + Math.PI
 }
 
+/** Fecha en formato DD/MM/AAAA. Acepta 'AAAA-MM-DD' (sin pasar por Date, que la tomaría como UTC
+ *  y mostraría el día anterior en Argentina) o un ISO con hora. */
 function fmtFecha(iso) {
   if (!iso) return '—'
+  const soloFecha = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso))
+  if (soloFecha) return `${soloFecha[3]}/${soloFecha[2]}/${soloFecha[1]}`
   const d = new Date(iso)
   return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })
+}
+
+/** Monto en pesos: $25.000 (sin decimales salvo que tenga centavos: $45,50). */
+function fmtMonto(m) {
+  if (m == null || m === '' || isNaN(Number(m))) return '—'
+  const n = Number(m)
+  const conCentavos = Math.round(n * 100) % 100 !== 0
+  return `$${n.toLocaleString('es-AR', { minimumFractionDigits: conCentavos ? 2 : 0, maximumFractionDigits: 2 })}`
 }
 
 function fmtFechaHora(iso) {
@@ -2616,7 +2628,7 @@ function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 meses', 
     if (v >= 1_000)     return `$${Math.round(v/1_000)}K`
     return `$${Math.round(v)}`
   }
-  const fmtFull = n => `$${Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const fmtFull = n => fmtMonto(n || 0)
 
   let resumenLabel = 'Total'
   let resumenValor = 0
@@ -5381,7 +5393,6 @@ function HistoriaClinica({ consultas, cargando, apiFetch, onRefresh, onEditarCon
     <div style={{ padding: '20px 0', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>Sin consultas registradas</div>
   )
 
-  const fmtMonto = m => m != null ? `$${Number(m).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '—'
   const fmtTipo  = t => TIPO_PAGO[t] ?? t
 
   const getFechaSort = c => {
@@ -5532,7 +5543,7 @@ function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                 <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>{c.consultorioNombre}</span>
               )}
               <span style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4 }}>{c.fecha || fmtFecha(c.dateCreated)}</span>
+                <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4 }}>{fmtFecha(c.fecha || c.dateCreated)}</span>
                 <span style={{ fontSize: 12, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
               </span>
               {c.cantidadEdiciones > 0 && (
@@ -5680,7 +5691,7 @@ function fmtValorHistorial(campo, v) {
     return `${d}/${m}/${y}`
   }
   if (campo === 'monto' && !isNaN(Number(v))) {
-    return `$${Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    return fmtMonto(v)
   }
   if (campo === 'tipoPago') return TIPO_PAGO[v] ?? v
   return v
@@ -5805,7 +5816,7 @@ function HistorialCambiosPanel({ consulta, apiFetch, onCerrar }) {
 
 function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
   const [hov, setHov] = useState(false)
-  const fmtM = m => m != null ? `$${Number(m).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : null
+  const fmtM = m => m != null ? fmtMonto(m) : null
   const montoMostrado = a.monto
   const pendiente = a.estadoIngreso === 'PENDIENTE'
 
@@ -5826,7 +5837,7 @@ function ConsultaHCItem({ a, last, apiFetch, onEditar }) {
       style={{ padding: '14px 16px', borderBottom: last ? 'none' : `1px solid ${T.gray2}`, display: 'flex', gap: 20, background: hov ? T.gray2 : 'transparent', transition: 'background 0.1s', cursor: 'pointer' }}
     >
       <div style={{ flexShrink: 0, width: 90 }}>
-        <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{a.fecha || fmtFecha(a.dateCreated)}</div>
+        <div style={{ fontSize: 12, fontFamily: T.font, color: T.black, letterSpacing: '0.04em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         {a.consultorioNombre && (
           <div style={{ marginTop: 4, fontSize: 12, fontFamily: T.font, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontWeight: 500 }}>
             {a.consultorioNombre}
@@ -6299,7 +6310,7 @@ function ConsultaCard({ a, fmtMonto, fmtTipo, onEditar, fullWidth = false, hideP
           {a.consultorioNombre && (
             <div style={{ fontSize: 12, letterSpacing: '0.06em', textTransform: 'uppercase', color: T.gray5, fontFamily: T.font }}>{a.consultorioNombre}</div>
           )}
-          <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em' }}>{a.fecha || fmtFecha(a.dateCreated)}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, color: T.black, fontFamily: T.font, letterSpacing: '0.02em' }}>{fmtFecha(a.fecha || a.dateCreated)}</div>
         </div>
 
         {/* Columna derecha: monto + indicador (checkbox en modo seleccionable, "Cobro pendiente" en modo normal) */}
@@ -10340,7 +10351,7 @@ function CobroOsCard({ c, fmtPesos, onAbrir, onEliminar }) {
     >
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
         <span style={{ fontFamily: T.font, fontSize: 14, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>{c.obraSocialNombre}{c.consultorioNombre ? ` · ${c.consultorioNombre}` : ''}</span>
-        <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em' }}>{c.fecha} · {c.cantidadIngresos} {c.cantidadIngresos === 1 ? 'consulta' : 'consultas'}{c.medioPagoNombre ? ` · ${c.medioPagoNombre}` : ''}</span>
+        <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em' }}>{fmtFecha(c.fecha)} · {c.cantidadIngresos} {c.cantidadIngresos === 1 ? 'consulta' : 'consultas'}{c.medioPagoNombre ? ` · ${c.medioPagoNombre}` : ''}</span>
       </div>
       <span style={{ fontFamily: T.font, fontSize: 15, fontWeight: 600, color: T.black, flexShrink: 0 }}>{fmtPesos(c.montoRecibido)}</span>
       <button onClick={e => { e.stopPropagation(); onEliminar() }}
@@ -10378,7 +10389,7 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
               <div>
                 <span style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Cobro de obra social</span>
                 <div style={{ fontFamily: T.font, fontSize: 18, fontWeight: 700, color: T.black, letterSpacing: '-0.02em', marginTop: 4 }}>{detalle.obraSocialNombre}</div>
-                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{detalle.fecha}{detalle.consultorioNombre ? ` · ${detalle.consultorioNombre}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
+                <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.08em', marginTop: 2 }}>{fmtFecha(detalle.fecha)}{detalle.consultorioNombre ? ` · ${detalle.consultorioNombre}` : ''}{detalle.medioPagoNombre ? ` · ${detalle.medioPagoNombre}` : ''}</div>
               </div>
               <button onClick={onCerrar} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 20, color: T.gray4, padding: 4 }}>×</button>
             </div>
@@ -10411,7 +10422,7 @@ function ModalCobroOsDetalle({ apiFetch, cobroId, onCerrar, fmtPesos }) {
                       {i.pacienteApellido && i.descripcion && (
                         <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, lineHeight: 1.3, marginTop: 1 }}>{i.descripcion}</div>
                       )}
-                      <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', marginTop: 2 }}>{i.fecha}</div>
+                      <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, letterSpacing: '0.06em', marginTop: 2 }}>{fmtFecha(i.fecha)}</div>
                     </div>
                     <span style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black, alignSelf: 'center' }}>{fmtPesos(i.monto)}</span>
                   </div>
