@@ -2250,8 +2250,12 @@ function VistaLogin({ onLogin }) {
       </section>
 
       {/* ── FOOTER ───────────────────────────────────────────── */}
-      <footer style={{ background: T.black, borderTop: '1px solid #1a1a1a', padding: '24px 20px', textAlign: 'center', color: '#666', fontFamily: T.mono, fontSize: 10, letterSpacing: '0.12em' }}>
+      <footer style={{ background: T.black, borderTop: '1px solid #1a1a1a', padding: '24px 20px', textAlign: 'center', color: '#9a9a9a', fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em' }}>
         holadocapp.com · para profesionales de la salud
+        <div style={{ marginTop: 10, fontFamily: T.font, fontSize: 13, letterSpacing: 0 }}>
+          Contacto:{' '}
+          <a href="mailto:holadoc.app.contacto@gmail.com" style={{ color: '#d4d4d4', textDecoration: 'underline', textUnderlineOffset: 3 }}>holadoc.app.contacto@gmail.com</a>
+        </div>
       </footer>
 
       {/* ── MODAL (login / registro / guía / éxitos) ─────────── */}
