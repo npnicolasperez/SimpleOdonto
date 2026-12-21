@@ -4375,6 +4375,7 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
               {edad != null && p.obrasSociales?.length > 0 && ' · '}
               {p.obrasSociales?.length > 0 && (p.obrasSociales[0].obraSocialNombre + (p.obrasSociales.length > 1 ? ` +${p.obrasSociales.length - 1}` : ''))}
             </div>
+            <AlertaAlergias alergias={p.alergias} style={{ marginTop: 6 }} />
           </div>
           <Btn size="sm" variant="outline" onClick={() => setDatosOpen(true)}>Ver datos</Btn>
         </div>
@@ -4519,6 +4520,11 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
             </div>
             {btnHistoriaClinica}
           </div>
+          {p.alergias?.trim() && (
+            <div style={{ padding: '10px 20px', borderBottom: `1px solid ${T.gray1}`, flexShrink: 0 }}>
+              <AlertaAlergias alergias={p.alergias} completo style={{ display: 'flex', alignItems: 'flex-start', padding: '7px 11px' }} />
+            </div>
+          )}
 
           {/* clinical summary */}
           {(() => {
@@ -4526,7 +4532,6 @@ function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudi
             const saldo = pendientes.reduce((s, c) => s + Number(c.monto ?? 0), 0)
             return (
               <div style={{ padding: '12px 20px', borderBottom: `1px solid ${T.gray1}`, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0, background: T.gray2 }}>
-                {p.alergias && <SummaryRow icon="⚠" iconBg="#fef2f0" iconColor="#e05a4a" label="Alergias" value={p.alergias} />}
                 {saldo > 0 && (
                   <SummaryRow icon="$" iconBg="#fff8f0" iconColor="#d97742" label="Saldo pendiente"
                     value={`$${Number(saldo).toLocaleString('es-AR')} en ${pendientes.length} consulta${pendientes.length !== 1 ? 's' : ''}`} />
@@ -5056,7 +5061,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
                 </div>
               </div>
               {p.alergias && (
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: 'rgba(224,90,74,.18)', color: '#e0705a', fontSize: '0.75rem', fontWeight: 600, padding: '0.3rem 0.75rem', borderRadius: 100, flexShrink: 0, fontFamily: T.font }}>
+                <div role="alert" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', background: '#dc2626', color: T.white, fontSize: '0.8rem', fontWeight: 700, padding: '0.35rem 0.8rem', borderRadius: 100, maxWidth: '45%', overflowWrap: 'anywhere', fontFamily: T.font }}>
                   ⚠ Alérgico a {p.alergias}
                 </div>
               )}
@@ -5959,6 +5964,17 @@ function SummaryRow({ icon, iconBg, iconColor, label, value }) {
         <div style={{ fontSize: 12, fontFamily: T.mono, textTransform: 'uppercase', letterSpacing: '0.08em', color: T.gray5, marginBottom: 2 }}>{label}</div>
         <strong style={{ fontFamily: T.font, fontSize: 12, color: T.black, fontWeight: 600 }}>{value}</strong>
       </div>
+    </div>
+  )
+}
+
+/** Aviso rojo de alergias, visible junto al nombre del paciente (riesgo clínico: no puede pasar desapercibido). */
+function AlertaAlergias({ alergias, style, completo = false }) {
+  if (!alergias?.trim()) return null
+  return (
+    <div role="alert" title={`Alergias: ${alergias}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%', background: '#fef2f2', border: '1px solid #fca5a5', color: '#b91c1c', borderRadius: 8, padding: '3px 9px', fontFamily: T.font, fontSize: 12.5, fontWeight: 700, lineHeight: 1.35, ...style }}>
+      <span aria-hidden>⚠</span>
+      <span style={completo ? { overflowWrap: 'anywhere' } : { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Alergias: {alergias}</span>
     </div>
   )
 }
@@ -8818,7 +8834,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                         ].filter(Boolean).join(' · ')}
                       </div>
                       {pacSelec.alergias && (
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#fef2f0', color: '#e05a4a', fontSize: '0.75rem', fontWeight: 600, padding: '0.22rem 0.55rem', borderRadius: 100, marginTop: '0.35rem', fontFamily: T.font }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#fef2f0', color: '#b91c1c', border: '1px solid #fca5a5', fontSize: '0.75rem', fontWeight: 700, padding: '0.22rem 0.55rem', borderRadius: 100, marginTop: '0.35rem', fontFamily: T.font }}>
                           ⚠ Alérgico a {pacSelec.alergias}
                         </div>
                       )}

@@ -50,7 +50,7 @@ export function crearSeed() {
         id: 4, nombre: 'Lucía', apellido: 'Fernández', dni: '38.111.999', fechaNac: '1995-01-19',
         telefono: '+54 351 555 7788', email: 'lucia.f@mail.com', direccion: null,
         obrasSociales: [{ obraSocialId: 3, obraSocialNombre: 'IOMA', nroAfiliado: '55432', plan: 'A', titular: 'Lucía Fernández' }],
-        antecedentes: null, alergias: null,
+        antecedentes: null, alergias: 'Penicilina',
         dateCreated: isoDT(addDays(hoy, -40)), lastUpdated: isoDT(addDays(hoy, -3)),
         ultimaVisita: iso(addDays(hoy, -3)), proximoTurno: iso(hoy),
       },
