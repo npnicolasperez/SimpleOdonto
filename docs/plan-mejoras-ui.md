@@ -242,7 +242,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Unificar formatos de fecha (DD/MM/AAAA) y montos
 - [x] Capitalizar nombres de pacientes, consultorios y usuario — decidido: solo al mostrarlos, sin modificar lo guardado
 - [x] Corregir “19 De Diciembre De 2026”
-- [ ] Fecha de hoy y consultorio habitual como default en consulta y turno
+- [x] Fecha de hoy y consultorio habitual como default en consulta y turno
 - [ ] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”
 - [ ] Sacar el botón “+ Agregar” duplicado y el campo “Confirmar email”
 - [ ] Agregar og:image para WhatsApp (L10)

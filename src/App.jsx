@@ -874,7 +874,8 @@ function Textarea({ style: extraStyle, ...props }) {
  */
 function FechaInput({ value, onChange, name, min = '1900-01-01', max = '2100-12-31', style: extraStyle, placeholder = 'DD/MM/AAAA', ...rest }) {
   const [foc, setFoc]       = useState(false)
-  const [texto, setTexto]   = useState('')
+  // Arranca mostrando el valor inicial (antes quedaba vacío aunque el formulario ya tuviera fecha).
+  const [texto, setTexto]   = useState(() => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value ?? ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : '' })
   const [error, setError]   = useState(false)
   const hiddenDateRef       = useRef(null)
   const lastEmittedRef      = useRef(value ?? '')
@@ -4267,7 +4268,22 @@ function FilaPaciente({ paciente: p, onClick, onEliminar, apiFetch, compact = fa
 
 /* ─── DetallePaciente ────────────────────────────────────────── */
 
-const hoyISO = () => new Date().toISOString().slice(0, 10)
+// Fecha local (no UTC: después de las 21 h en Argentina, toISOString ya devuelve el día siguiente).
+const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+
+/** Consultorio sugerido para una consulta o turno nuevo: el último usado, o el único que haya. */
+const CLAVE_ULTIMO_CONSULTORIO = 'ultimo-consultorio-id'
+function consultorioHabitual(consultorios) {
+  if (!Array.isArray(consultorios) || consultorios.length === 0) return ''
+  let ultimo = null
+  try { ultimo = localStorage.getItem(CLAVE_ULTIMO_CONSULTORIO) } catch {}
+  if (ultimo && consultorios.some(c => String(c.id) === ultimo)) return ultimo
+  return consultorios.length === 1 ? String(consultorios[0].id) : ''
+}
+function recordarConsultorio(id) {
+  if (!id) return
+  try { localStorage.setItem(CLAVE_ULTIMO_CONSULTORIO, String(id)) } catch {}
+}
 const VACÍO_CO_DET = { consultorioId: '', fecha: hoyISO(), descripcion: '', monto: '', tipoPago: 'PARTICULAR' }
 
 function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudio, onIrAConsultorios, onIniciarConsulta, onEditarConsulta, onEditarPaciente, usuario }) {
@@ -4835,7 +4851,11 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
         apiFetch('/medios-pago'),
       ])
       if (resPac?.ok)  setPaciente(await resPac.json())
-      if (resCons?.ok) setConsultorios(await resCons.json())
+      if (resCons?.ok) {
+        const lista = await resCons.json()
+        setConsultorios(lista)
+        if (!modoEdicion) setForm(f => f.consultorioId ? f : { ...f, consultorioId: consultorioHabitual(lista) })
+      }
       if (resMp?.ok)   setMediosPago(await resMp.json())
       setCargando(false)
     }
@@ -4975,6 +4995,7 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
       return null
     }
 
+    recordarConsultorio(form.consultorioId)
     let id = idActual
     if (!id) {
       const data = await res.json()
@@ -8124,9 +8145,12 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
     return () => window.removeEventListener('focus', revalidar)
   }, [calConectado, apiFetch, cargarTurnos])
 
-  async function cargarFormDeps() {
+  async function cargarFormDeps(esNuevo = false) {
     apiFetch('/pacientes?size=200').then(r => r?.ok && r.json().then(d => setPacientes(Array.isArray(d) ? d : (d.content ?? []))))
-    apiFetch('/consultorios').then(r => r?.ok && r.json().then(d => setConsultorios(d)))
+    apiFetch('/consultorios').then(r => r?.ok && r.json().then(d => {
+      setConsultorios(d)
+      if (esNuevo) setForm(f => f.consultorioId ? f : { ...f, consultorioId: consultorioHabitual(d) })
+    }))
   }
 
   /**
@@ -8136,7 +8160,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
    * usuario opta por no reconectar, abre el modal igual (el turno se guarda sin sincronizar).
    * Si nunca conectó, abre el modal directamente.
    */
-  async function abrirNuevoConChequeoCal(diaDate, hora = 9) {
+  async function abrirNuevoConChequeoCal(diaDate, hora) {
     const estabaConectado = calConectado === true
     if (estabaConectado) {
       const res = await apiFetch('/calendar/status')
@@ -8155,7 +8179,13 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
     abrirNuevo(diaDate, hora)
   }
 
-  function abrirNuevo(diaDate, hora = 9) {
+  function abrirNuevo(diaDate, hora) {
+    // Sin hora elegida (botón "+ Nuevo turno"): 9 h, o la próxima hora en punto si hoy ya pasaron las 9.
+    if (hora == null) {
+      const ahora = new Date()
+      const esHoy = new Date(diaDate).toDateString() === ahora.toDateString()
+      hora = esHoy && ahora.getHours() >= 9 ? Math.min(ahora.getHours() + 1, 23) : 9
+    }
     const d = new Date(diaDate)
     d.setHours(hora, 0, 0, 0)
     const pad = n => String(n).padStart(2, '0')
@@ -8165,7 +8195,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
     setUsarPacienteLib(false)
     setFormErr(null)
     setModalOpen(true)
-    cargarFormDeps()
+    cargarFormDeps(true)
   }
 
   function abrirEditar(turno) {
@@ -8226,7 +8256,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
       : await apiFetch('/turnos',            { method: 'POST', body: JSON.stringify(body) })
 
     if (!res) { setGuardando(false); return }
-    if (res.ok) { cerrarModal(); cargarTurnos() }
+    if (res.ok) { recordarConsultorio(form.consultorioId); cerrarModal(); cargarTurnos() }
     else { const err = await res.json().catch(() => null); setFormErr(err?.error || 'Error al guardar') }
     setGuardando(false)
   }
@@ -8665,7 +8695,7 @@ function VistaTurnos({ apiFetch, fechaInicial }) {
                   const turnosDia = turnosDelDia(dia)
                   return (
                     <div key={idx}
-                      onClick={() => abrirNuevo(dia, 9)}
+                      onClick={() => abrirNuevo(dia)}
                       style={{ borderRight: `1px solid ${T.gray1}`, borderBottom: `1px solid ${T.gray1}`, padding: 6, display: 'flex', flexDirection: 'column', gap: 3, cursor: 'pointer', background: fueraDelMes ? T.gray2 : T.white, opacity: fueraDelMes ? 0.6 : 1, overflow: 'hidden' }}
                     >
                       <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: esHoy ? 22 : 'auto', height: esHoy ? 22 : 'auto', borderRadius: '50%', background: esHoy ? T.black : 'transparent', color: esHoy ? T.white : T.black, fontSize: 12, fontFamily: T.font, fontWeight: 600, lineHeight: 1, alignSelf: 'flex-start' }}>
