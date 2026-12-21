@@ -5363,9 +5363,6 @@ function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, consulta 
       </div>
       {isMobile && (
         <div style={{ flexShrink: 0, padding: '12px 16px', borderTop: `1px solid ${T.gray1}`, background: T.white, display: 'flex', gap: 10 }}>
-          {modoEdicion && (
-            <Btn variant="outline" onClick={handleEliminar} disabled={guardando} fullWidth>Eliminar</Btn>
-          )}
           <Btn onClick={handleGuardar} disabled={guardando} fullWidth>{textoGuardar}</Btn>
         </div>
       )}
@@ -6674,17 +6671,6 @@ function VistaEstudios({ apiFetch, pacienteIdInicial = null, estudioIdInicial = 
     pendingNormRef.current = data.trazos ?? []
     skipSaveRef.current = true
     setTrazos([]); resetInProgress(); setSub('editor')
-  }
-
-  async function handleGuardar() {
-    if (!estudioId) return
-    const canvas = canvasRef.current; if (!canvas) return
-    setGuardando(true)
-    await apiFetch(`/estudios/${estudioId}`, {
-      method: 'PUT',
-      body: JSON.stringify({ trazos: normalizarTrazos(trazos, canvas.width, canvas.height), escala, pacienteId: pacienteIdInicial ?? null })
-    })
-    setGuardando(false)
   }
 
   async function handleEliminar(id) {
