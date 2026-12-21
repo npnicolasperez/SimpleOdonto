@@ -24,6 +24,18 @@
     <style>
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       body { font-family: 'DM Sans', sans-serif; background: #fff; color: #111; -webkit-font-smoothing: antialiased; }
+      /* Área táctil mínima de 44x44 px en pantallas táctiles (M4): el botón se ve igual, pero
+         un pseudo-elemento invisible amplía la zona que responde al dedo. */
+      @media (pointer: coarse), (max-width: 1023px) {
+        /* !important: algunos botones usan all: unset (position: static) y el área quedaría
+           referida a otro contenedor, tapando media pantalla. Se excluyen los ya posicionados. */
+        :is(button, [role="button"]):not([style*="position: absolute"]):not([style*="position: fixed"]):not([style*="position: sticky"]) { position: relative !important; }
+        button::after, [role="button"]::after {
+          content: ''; position: absolute; left: 50%; top: 50%;
+          width: max(100%, 44px); height: max(100%, 44px);
+          transform: translate(-50%, -50%);
+        }
+      }
     </style>
   </head>
   <body>

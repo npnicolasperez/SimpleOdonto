@@ -624,7 +624,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
             <button
               onClick={() => setSidebarOpen(o => !o)}
               aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
-              style={{ background: 'none', border: 'none', padding: 4, cursor: 'pointer', display: 'flex', alignItems: 'center', color: T.black }}
+              style={{ background: 'none', border: 'none', padding: 11, margin: -7, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: T.black }}
             >
               {sidebarOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
             </button>
@@ -742,6 +742,7 @@ function NavItem({ label, active, onClick }) {
         textAlign: 'left',
         margin: '2px 10px',
         padding: '10px 16px',
+        minHeight: 44,   // área táctil mínima (M4)
         fontSize: 14, letterSpacing: '-0.01em',
         fontFamily: T.font, fontWeight: active ? 600 : 500,
         border: 'none',

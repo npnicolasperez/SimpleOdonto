@@ -246,7 +246,7 @@ Orden sugerido: primero lo que da confianza y evita errores con poco esfuerzo, d
 - [x] Ocultar “Firma · Próximamente” y el emoji de “Generar reporte”
 - [x] Sacar el botón “+ Agregar” duplicado — “Confirmar email” se mantiene por decisión de producto (evita errores de tipeo en el mail de acceso)
 - [x] Agregar og:image para WhatsApp (L10)
-- [ ] Mobile: área táctil mínima de 44×44 px en menú, flechas, chips y botones (M4)
+- [x] Mobile: área táctil mínima de 44×44 px en menú, flechas, chips y botones (M4)
 - [ ] Mobile: un solo botón “Guardar consulta” fijo abajo y “Cancelar” visible arriba (M5)
 - [ ] Mobile: fechas de la historia clínica sin cortarse en dos líneas (M10)
 
