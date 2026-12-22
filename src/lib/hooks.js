@@ -15,17 +15,22 @@ export function useIsMobile() {
 }
 
 /**
- * Devuelve true si el device es mobile (pantalla chica) o tiene touch capability.
- * Sirve para decidir si mostrar el canvas de firma directo en este device o disparar
- * el flujo "esperando firma desde otro device".
+ * true si el dedo es la forma principal de usar el dispositivo (celular o tablet).
+ * Decide dónde se firma: en un dispositivo táctil se abre el recuadro de firma; en una compu con
+ * mouse o trackpad se pide la firma y se espera al celular. No depende del ancho de la ventana:
+ * una compu con la ventana angosta (o con el inspector abierto) sigue siendo una compu.
  */
-export function useIsMobileOrTouch() {
-  const isMobile = useIsMobile()
-  const [hasTouch] = useState(() =>
-    typeof window !== 'undefined' && (
-      'ontouchstart' in window ||
-      (navigator.maxTouchPoints != null && navigator.maxTouchPoints > 0)
-    )
+export function useEsTactil() {
+  const consulta = '(pointer: coarse)'
+  const [tactil, setTactil] = useState(() =>
+    typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(consulta).matches
   )
-  return isMobile || hasTouch
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const mq = window.matchMedia(consulta)
+    const onChange = () => setTactil(mq.matches)
+    mq.addEventListener?.('change', onChange)
+    return () => mq.removeEventListener?.('change', onChange)
+  }, [])
+  return tactil
 }

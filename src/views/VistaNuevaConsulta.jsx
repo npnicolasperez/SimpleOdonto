@@ -1,6 +1,7 @@
-import { useIsMobile, useIsMobileOrTouch } from '../lib/hooks.js'
-import { useEffect, useRef, useState } from 'react'
-import { capitalizar, consultorioHabitual, fmtFecha, hoyISO, recordarConsultorio } from '../lib/format.js'
+import { useEsTactil, useIsMobile } from '../lib/hooks.js'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { DemoContext } from '../demo/DemoContext.js'
+import { capitalizar, consultorioHabitual, fmtFecha, fmtFechaHora, fmtMonto, hoyISO, recordarConsultorio } from '../lib/format.js'
 import { BackBtn, Btn, Cargando, FechaInput, Input, MontoInput, PageBar, PageTitle, Textarea, useAlert, useConfirm } from '../components/ui.jsx'
 import { T } from '../lib/theme.js'
 import { TIPO_PAGO } from './VistaPacientes.jsx'
@@ -66,7 +67,7 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
                             : (!bloqueadoPorCobro && estadoCobro === 'cobrar')
 
   // ── Firma del paciente ─────────────────────────────────────────
-  const isMobileOrTouch = useIsMobileOrTouch()
+  const esTactil = useEsTactil()
   const [firmaInfo,       setFirmaInfo]      = useState({
     firmada:    modoEdicion ? !!consulta.firmada     : false,
     firmaFecha: modoEdicion ? consulta.firmaFecha    : null,
@@ -76,6 +77,30 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
   const [firmaModalEsperar, setFirmaModalEsperar] = useState(false)
   const [firmaError,        setFirmaError]      = useState(null)
   const [firmaGuardando,    setFirmaGuardando]  = useState(false)
+  const demoMode = useContext(DemoContext)
+  const firmada  = firmaInfo.firmada
+  // Monto con el que se firmó: si había monto, queda bloqueado; si se firmó sin monto, se puede cargar después.
+  const [montoFirmado, setMontoFirmado] = useState(modoEdicion && consulta.firmada ? consulta.monto : null)
+  const montoBloqueado = firmada && montoFirmado != null
+  const [notas,         setNotas]         = useState(modoEdicion ? (consulta.notas || []) : [])
+  const [notaTexto,     setNotaTexto]     = useState('')
+  const [notaGuardando, setNotaGuardando] = useState(false)
+
+  async function agregarNota() {
+    const texto = notaTexto.trim()
+    if (!texto || !idActual || notaGuardando) return
+    setNotaGuardando(true)
+    const res = await apiFetch(`/consultas/${idActual}/notas`, { method: 'POST', body: JSON.stringify({ texto }) })
+    setNotaGuardando(false)
+    if (!res) return
+    if (res.ok) {
+      const nota = await res.json()
+      setNotas(prev => [...prev, nota]); setNotaTexto('')
+    } else {
+      const err = await res.json().catch(() => null)
+      openAlert(err?.error || 'No se pudo agregar la nota.', { title: 'No se pudo agregar' })
+    }
+  }
 
   async function handleSolicitarFirma() {
     if (firmaInfo.firmada || firmaSolicitando) return
@@ -86,12 +111,13 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
     const id = await guardarYRetornarId()
     if (!id) { setFirmaSolicitando(false); return }
 
-    if (isMobileOrTouch) {
+    if (esTactil) {
       setFirmaCanvasLocal({
         consultaId:       id,
         pacienteNombre:   paciente?.nombre,
         pacienteApellido: paciente?.apellido,
         fecha:            form.fecha,
+        motivo:           form.motivo,
         descripcion:      form.descripcion,
         monto:            form.monto ? Number(form.monto) : null,
       })
@@ -119,7 +145,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
     if (!res) return
     if (res.ok || res.status === 204) {
       setFirmaInfo({ firmada: true, firmaFecha: new Date().toISOString() })
+      setMontoFirmado(form.monto ? Number(form.monto) : null)
       setFirmaCanvasLocal(null)
+      onVolver() // la consulta ya se guardó al pedir la firma: firmar la cierra
     } else {
       const err = await res.json().catch(() => null)
       setFirmaError(err?.error || 'Error al guardar la firma')
@@ -132,7 +160,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
 
   function handleFirmadaDesdeOtroDevice(estado) {
     setFirmaInfo({ firmada: true, firmaFecha: estado.fechaFirma })
+    setMontoFirmado(form.monto ? Number(form.monto) : null)
     setFirmaModalEsperar(false)
+    onVolver() // la consulta ya se guardó al pedir la firma: firmar la cierra
   }
 
   useEffect(() => {
@@ -288,6 +318,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
     }
 
     recordarConsultorio(form.consultorioId)
+    // Lo recién guardado pasa a ser la referencia para "Tenés cambios sin guardar" (importa cuando
+    // se guarda sin salir, al pedir la firma).
+    formInicialRef.current = form
     let id = idActual
     if (!id) {
       const data = await res.json()
@@ -304,6 +337,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
       if (!resArch?.ok) {
         const err = await resArch?.json().catch(() => null)
         rechazados.push(`${f.name}: ${err?.error || 'no se pudo subir'}`)
+      } else {
+        const info = await resArch.json().catch(() => null)
+        if (info?.id) setArchivosExist(prev => [...prev, info])
       }
     }
     setArchivos([])
@@ -331,6 +367,8 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
   const fSecLbl  = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#6b6b6b', marginBottom: '1.5rem', display: 'block' }
   const fLbl     = { display: 'block', fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555', marginBottom: 7 }
   const fInp     = { width: '100%', padding: '13px 16px', border: '1px solid #e0e0dc', borderRadius: 10, fontFamily: T.font, fontSize: 15, background: T.white, outline: 'none', color: T.black, boxSizing: 'border-box', transition: 'border-color .15s' }
+  // Campo de solo lectura (lo firmado por el paciente).
+  const roBox    = { ...fInp, background: T.gray2, color: T.black, overflowWrap: 'anywhere' }
   const fSel     = { ...fInp, cursor: 'pointer', appearance: 'none' }
   const fDivider = { height: 1, background: '#f0f0ec', margin: '1.25rem 0' }
 
@@ -426,11 +464,20 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
           <div style={fCard}>
             <span style={fSecLbl}>Datos de la consulta</span>
 
+            {firmada && (
+              <div role="note" style={{ marginBottom: '1.25rem', padding: '12px 14px', borderRadius: 10, background: T.gray2, border: `1px solid ${T.gray1}`, fontFamily: T.font, fontSize: 13, color: T.gray3, lineHeight: 1.55 }}>
+                <strong style={{ color: T.black }}>Firmada por el paciente{firmaInfo.firmaFecha ? ` el ${fmtFechaHora(firmaInfo.firmaFecha)}` : ''}.</strong>{' '}
+                La fecha, el motivo, las notas clínicas{montoBloqueado ? ' y el monto' : ''} ya no se pueden modificar. Si necesitás corregir o agregar algo, usá una nota aclaratoria (abajo, en "Firma del paciente").
+              </div>
+            )}
+
             {/* Fecha + Consultorio */}
             <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '1.25rem', marginBottom: '1.25rem' }}>
               <div>
                 <label style={fLbl}>Fecha <span style={{ color: '#d97742' }}>*</span></label>
-                <FechaInput value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))} />
+                {firmada
+                  ? <div style={roBox}>{fmtFecha(form.fecha)}</div>
+                  : <FechaInput value={form.fecha} onChange={e => setForm(f => ({ ...f, fecha: e.target.value }))} />}
               </div>
               <div>
                 <label style={fLbl}>Consultorio <span style={{ color: '#d97742' }}>*</span></label>
@@ -444,9 +491,11 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
             {/* Motivo */}
             <div style={{ marginBottom: '1.25rem' }}>
               <label style={fLbl}>Motivo <span style={{ color: '#d97742' }}>*</span></label>
-              <Input value={form.motivo} onChange={e => setForm(f => ({ ...f, motivo: e.target.value }))}
-                placeholder="Ej: Dolor de muela, Control, Limpieza, Extracción..."
-                style={{}} />
+              {firmada
+                ? <div style={roBox}>{form.motivo || '—'}</div>
+                : <Input value={form.motivo} onChange={e => setForm(f => ({ ...f, motivo: e.target.value }))}
+                    placeholder="Ej: Dolor de muela, Control, Limpieza, Extracción..."
+                    style={{}} />}
               <div style={{ fontSize: '0.75rem', color: T.gray5, marginTop: 6, fontFamily: T.font }}>
                 Razón por la que viene el paciente. Se mostrará como título en la historia clínica.
               </div>
@@ -455,9 +504,11 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
             {/* Notas clínicas */}
             <div style={{ marginBottom: '1.25rem' }}>
               <label style={fLbl}>Notas clínicas</label>
-              <Textarea value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
-                placeholder="Observaciones, diagnóstico, tratamiento realizado, indicaciones, próximos pasos..."
-                style={{ minHeight: 130 }} />
+              {firmada
+                ? <div style={{ ...roBox, whiteSpace: 'pre-wrap', minHeight: 60, lineHeight: 1.55 }}>{form.descripcion || '—'}</div>
+                : <Textarea value={form.descripcion} onChange={e => setForm(f => ({ ...f, descripcion: e.target.value }))}
+                    placeholder="Observaciones, diagnóstico, tratamiento realizado, indicaciones, próximos pasos..."
+                    style={{ minHeight: 130 }} />}
             </div>
 
             {/* Archivos adjuntos */}
@@ -468,7 +519,7 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
                   {archivosExist.map(arch => (
                     <span key={arch.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 8px 3px 10px', border: `1px solid ${T.gray1}`, borderRadius: 8, fontSize: 12, fontFamily: T.font, color: T.gray4, background: T.white }}>
                       📎 {arch.nombre}
-                      <button type="button" onClick={() => handleEliminarArchivoExist(arch.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '0 0 0 2px', color: '#c00', lineHeight: 1, fontSize: 14, display: 'flex', alignItems: 'center' }}>×</button>
+                      {!firmada && <button type="button" onClick={() => handleEliminarArchivoExist(arch.id)} style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '0 0 0 2px', color: '#c00', lineHeight: 1, fontSize: 14, display: 'flex', alignItems: 'center' }}>×</button>}
                     </span>
                   ))}
                   {archivos.map((fi, i) => (
@@ -528,7 +579,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
                   <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : (mostrarMedioPago ? '1fr 1fr' : 'minmax(140px,280px)'), gap: '1.25rem', marginBottom: '1.25rem' }}>
                     <div>
                       <label style={fLbl}>Monto <span style={{ color: '#d97742' }}>*</span></label>
-                      <MontoInput value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} />
+                      {montoBloqueado
+                        ? <div style={roBox}>{fmtMonto(form.monto)}</div>
+                        : <MontoInput value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} />}
                     </div>
                     {mostrarMedioPago && (
                       <div>
@@ -573,7 +626,9 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
                 <div style={{ marginBottom: '1.25rem' }}>
                   <label style={fLbl}>Coseguro (opcional)</label>
                   <div style={{ maxWidth: 280 }}>
-                    <MontoInput value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} />
+                    {montoBloqueado
+                      ? <div style={roBox}>{fmtMonto(form.monto)}</div>
+                      : <MontoInput value={form.monto} onChange={e => setForm(f => ({ ...f, monto: e.target.value }))} />}
                   </div>
                 </div>
                 {coseguroConMonto && (
@@ -624,25 +679,70 @@ export function VistaNuevaConsulta({ apiFetch, pacienteId, onVolver, usuario, co
           )}
 
           {/* ── Card: Firma del paciente ──
-              Pedir la firma sigue deshabilitado (la lógica queda intacta para reactivarla).
-              Mientras tanto la card sólo se muestra si la consulta ya tiene una firma guardada. */}
-          {firmaInfo.firmada && idActual && (
+              En demo no se puede pedir firma (no hay celular con la cuenta): solo se ve si ya está firmada. */}
+          {(!demoMode || (firmada && idActual)) && !consulta?.anulada && (
             <div style={{ ...fCard, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <span style={fSecLbl}>Firma del paciente</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
-                <div style={{ width: 36, height: 36, borderRadius: '50%', background: T.black, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>Firmada por el paciente</div>
-                  {firmaInfo.firmaFecha && (
-                    <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.gray4, marginTop: 2 }}>
-                      {new Date(firmaInfo.firmaFecha).toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+              <span style={{ ...fSecLbl, marginBottom: 4 }}>Firma del paciente{firmada ? '' : ' (opcional)'}</span>
+              {firmada && idActual ? (
+                <>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                    <div style={{ width: 36, height: 36, borderRadius: '50%', background: T.black, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 160 }}>
+                      <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: T.black }}>Firmada por el paciente</div>
+                      {firmaInfo.firmaFecha && (
+                        <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, marginTop: 2, whiteSpace: 'nowrap' }}>{fmtFechaHora(firmaInfo.firmaFecha)}</div>
+                      )}
+                    </div>
+                    <FirmaImg apiFetch={apiFetch} consultaId={idActual} refreshKey={firmaInfo.firmaFecha} style={{ height: 48, maxWidth: 140, border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, objectFit: 'contain' }} />
+                  </div>
+
+                  {/* Notas aclaratorias: lo firmado no se edita; las correcciones quedan como notas fechadas. */}
+                  <div style={{ borderTop: `1px solid ${T.gray1}`, paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ fontFamily: T.font, fontSize: 13, fontWeight: 600, color: '#555' }}>Notas aclaratorias</div>
+                    {notas.length === 0 && (
+                      <div style={{ fontFamily: T.font, fontSize: 13, color: T.gray4 }}>Todavía no hay notas.</div>
+                    )}
+                    {notas.map(n => (
+                      <div key={n.id} style={{ padding: '10px 12px', borderRadius: 8, background: T.gray2, border: `1px solid ${T.gray1}` }}>
+                        <div style={{ fontFamily: T.mono, fontSize: 12, color: T.gray4, marginBottom: 4 }}>
+                          {fmtFechaHora(n.creadaEn)}{n.autor ? ` · ${n.autor}` : ''}
+                        </div>
+                        <div style={{ fontFamily: T.font, fontSize: 14, color: T.black, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.texto}</div>
                       </div>
+                    ))}
+                    {!demoMode && (
+                      <>
+                        <Textarea value={notaTexto} onChange={e => setNotaTexto(e.target.value)} maxLength={2000}
+                          placeholder="Ej: El monto final fue $20.000 porque se hizo una sola pieza."
+                          style={{ minHeight: 70 }} />
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          <Btn onClick={agregarNota} disabled={!notaTexto.trim() || notaGuardando}>
+                            {notaGuardando ? 'Agregando…' : 'Agregar nota aclaratoria'}
+                          </Btn>
+                          <span style={{ fontFamily: T.font, fontSize: 12, color: T.gray4 }}>Se guarda al instante, con fecha y hora, y no se puede editar ni borrar.</span>
+                        </div>
+                      </>
                     )}
                   </div>
-                  <FirmaImg apiFetch={apiFetch} consultaId={idActual} refreshKey={firmaInfo.firmaFecha} style={{ height: 48, maxWidth: 140, border: `1px solid ${T.gray1}`, borderRadius: 4, background: T.white, objectFit: 'contain' }} />
-                </div>
+                </>
+              ) : (
+                <>
+                  <div style={{ fontFamily: T.font, fontSize: 13, color: T.gray4, lineHeight: 1.55 }}>
+                    {esTactil
+                      ? 'Tocá el botón y pasale el celular al paciente para que firme con el dedo.'
+                      : 'Al pedir la firma, abrí holaDoc en tu celular y pasáselo al paciente: le va a aparecer la pantalla para firmar con el dedo.'}
+                    {!idActual && ' La consulta se guarda automáticamente al pedir la firma.'}
+                    {' '}Una vez firmada, la fecha, el motivo, las notas clínicas y el monto (si ya está cargado) no se pueden modificar: las correcciones se agregan como notas aclaratorias.
+                  </div>
+                  <div>
+                    <Btn onClick={handleSolicitarFirma} disabled={firmaSolicitando || guardando}>
+                      {firmaSolicitando ? 'Guardando…' : idActual ? 'Pedir firma al paciente' : 'Guardar y pedir firma'}
+                    </Btn>
+                  </div>
+                </>
+              )}
             </div>
           )}
 

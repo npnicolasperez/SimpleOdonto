@@ -3,7 +3,7 @@ import { API_URL, GUIA_TOKEN } from './lib/config.js'
 import { TopLoader, fetchTracked } from './lib/loading.jsx'
 import { T } from './lib/theme.js'
 import { VistaCompletarPerfil, VistaLogin } from './views/VistaLogin.jsx'
-import { useIsMobile } from './lib/hooks.js'
+import { useEsTactil, useIsMobile } from './lib/hooks.js'
 import { Btn, Logo, useAlert } from './components/ui.jsx'
 import { Menu, X } from 'lucide-react'
 import { capitalizar } from './lib/format.js'
@@ -151,6 +151,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
   const [turnosFechaInicial,     setTurnosFechaInicial]     = useState(null) // Date | null
   const [ajustesTabInicial,      setAjustesTabInicial]      = useState(null) // 'medios-pago' | 'obras-sociales' | 'consultorios' | null
   const isMobile = useIsMobile()
+  const esTactil = useEsTactil()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { openAlert, dialog: alertDialog } = useAlert()
   const [reporteEnviando, setReporteEnviando] = useState(false)
@@ -319,9 +320,8 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
           {vista === 'especialidades' && usuario?.esAdmin && <VistaEspecialidades apiFetch={apiFetch} />}
         </main>
       </div>
-      {/* Firma sigue deshabilitada globalmente (chip "Próximamente" en la card de consulta),
-          y además nunca se monta en demo (no tiene sentido polear firmas pendientes ahí). */}
-      {!demoMode && <FirmaPendienteOverlay apiFetch={apiFetch} />}
+      {/* Pantalla de firma: solo en celular/tablet (en la compu se pide, no se firma) y nunca en demo. */}
+      {!demoMode && esTactil && <FirmaPendienteOverlay apiFetch={apiFetch} />}
       {alertDialog}
     </div>
   )

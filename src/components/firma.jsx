@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fmtMontoFirma } from '../lib/format.js'
+import { capitalizar, fmtFecha, fmtMontoFirma } from '../lib/format.js'
 import { T } from '../lib/theme.js'
 import { Btn, ErrorMsg } from './ui.jsx'
 /** Canvas para que el paciente firme con dedo o mouse. Devuelve PNG base64 al guardar. */
@@ -103,13 +103,16 @@ export function CanvasFirma({ pendiente, onGuardar, onCancelar, guardando, error
         <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 10, padding: '14px 16px' }}>
           <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 8 }}>Confirmás la atención de</div>
           <div style={{ fontFamily: T.font, fontSize: 17, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
-            {(pendiente?.pacienteNombre || '') + ' ' + (pendiente?.pacienteApellido || '')}
+            {capitalizar(`${pendiente?.pacienteNombre || ''} ${pendiente?.pacienteApellido || ''}`.trim())}
           </div>
+          {pendiente?.motivo && (
+            <div style={{ fontFamily: T.font, fontSize: 14, color: T.black, marginTop: 4 }}>{pendiente.motivo}</div>
+          )}
           <div style={{ display: 'flex', gap: 16, marginTop: 10, flexWrap: 'wrap' }}>
             {pendiente?.fecha && (
               <div>
                 <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4 }}>Fecha</div>
-                <div style={{ fontFamily: T.font, fontSize: 13, color: T.black }}>{pendiente.fecha}</div>
+                <div style={{ fontFamily: T.font, fontSize: 13, color: T.black }}>{fmtFecha(pendiente.fecha)}</div>
               </div>
             )}
             {montoFmt && (
@@ -162,13 +165,16 @@ export function CanvasFirma({ pendiente, onGuardar, onCancelar, guardando, error
 }
 
 /**
- * Overlay full-screen que aparece cuando hay una firma pendiente para el profesional logueado.
- * Polea /firmas/pendiente al ganar foco la app (no en intervalo) — basta con un check al levantar el celu.
+ * Pantalla completa que aparece en el CELULAR cuando el profesional pidió una firma desde la compu.
+ * Revisa /firmas/pendiente al abrir o volver a la app y, mientras está en pantalla, cada 4 segundos
+ * (si HolaDoc ya estaba abierto en el celu, aparece solo). Solo se monta en celular/tablet.
  */
 export function FirmaPendienteOverlay({ apiFetch }) {
   const [pendiente, setPendiente] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [error,     setError]     = useState(null)
+  const abiertaRef = useRef(false)
+  abiertaRef.current = !!pendiente
 
   const chequear = useCallback(async () => {
     if (document.visibilityState !== 'visible') return
@@ -188,9 +194,12 @@ export function FirmaPendienteOverlay({ apiFetch }) {
     const onVis = () => { if (document.visibilityState === 'visible') chequear() }
     document.addEventListener('visibilitychange', onVis)
     window.addEventListener('focus', chequear)
+    // Mientras la pantalla de firma está abierta no hace falta seguir preguntando.
+    const timer = setInterval(() => { if (!abiertaRef.current) chequear() }, 4000)
     return () => {
       document.removeEventListener('visibilitychange', onVis)
       window.removeEventListener('focus', chequear)
+      clearInterval(timer)
     }
   }, [chequear])
 
@@ -208,8 +217,11 @@ export function FirmaPendienteOverlay({ apiFetch }) {
     setGuardando(false)
   }
 
-  function handleCancelar() {
-    setPendiente(null) // el slot sigue en el backend hasta que el desktop lo cancele o el paciente vuelva
+  async function handleCancelar() {
+    // Cancela la solicitud en el servidor: la compu deja de esperar y avisa que se canceló.
+    const id = pendiente?.consultaId
+    setPendiente(null); setError(null)
+    if (id) await apiFetch(`/firmas/consulta/${id}/solicitud`, { method: 'DELETE' })
   }
 
   if (!pendiente) return null
@@ -246,7 +258,7 @@ export function FirmaImg({ apiFetch, consultaId, refreshKey, style }) {
   return <img src={src} alt="firma" style={style} />
 }
 
-/** Modal de desktop que muestra "Esperando firma…" y polea cada 3 seg para detectar cuando se firmó. */
+/** Modal de la compu: "Esperando firma…". Pregunta cada 3 segundos hasta que se firma, se cancela o vence. */
 export function EsperandoFirmaModal({ apiFetch, consultaId, onCerrar, onFirmada }) {
   const [estado, setEstado] = useState(null)
 
@@ -262,6 +274,7 @@ export function EsperandoFirmaModal({ apiFetch, consultaId, onCerrar, onFirmada 
         const data = await res.json()
         setEstado(data)
         if (data.firmada) { onFirmada?.(data); return }
+        if (!data.solicitada) return // se canceló desde el celular o venció: dejamos de preguntar
       }
       timer = setTimeout(tick, 3000)
     }
@@ -269,8 +282,10 @@ export function EsperandoFirmaModal({ apiFetch, consultaId, onCerrar, onFirmada 
     return () => { cancelado = true; if (timer) clearTimeout(timer) }
   }, [apiFetch, consultaId, onFirmada])
 
+  const inactiva = estado?.solicitada === false && !estado?.firmada
+
   async function cancelar() {
-    await apiFetch(`/firmas/consulta/${consultaId}/solicitud`, { method: 'DELETE' })
+    if (!inactiva) await apiFetch(`/firmas/consulta/${consultaId}/solicitud`, { method: 'DELETE' })
     onCerrar?.()
   }
 
@@ -278,20 +293,19 @@ export function EsperandoFirmaModal({ apiFetch, consultaId, onCerrar, onFirmada 
     <div style={{ position: 'fixed', inset: 0, zIndex: 900, background: 'rgba(17,17,17,0.45)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
       <div style={{ background: T.white, borderRadius: 14, padding: '28px 32px', maxWidth: 380, width: '100%', boxShadow: '0 8px 40px rgba(0,0,0,0.2)', textAlign: 'center' }}>
         <div style={{ width: 56, height: 56, borderRadius: '50%', background: T.gray2, margin: '0 auto 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div style={{ width: 24, height: 24, border: `3px solid ${T.gray1}`, borderTopColor: T.black, borderRadius: '50%', animation: 'soSpin 0.8s linear infinite' }} />
+          <div style={{ width: 24, height: 24, border: `3px solid ${T.gray1}`, borderTopColor: T.black, borderRadius: '50%', animation: inactiva ? 'none' : 'soSpin 0.8s linear infinite', opacity: inactiva ? 0.4 : 1 }} />
         </div>
         <style>{`@keyframes soSpin { to { transform: rotate(360deg) } }`}</style>
-        <div style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>Esperando firma del paciente</div>
-        <div style={{ fontFamily: T.font, fontSize: 12.5, color: T.gray3, marginTop: 6, lineHeight: 1.5 }}>
-          Pasale el celular al paciente. Cuando abra holaDoc en su pantalla va a aparecer el espacio para firmar.
+        <div style={{ fontFamily: T.font, fontSize: 16, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
+          {inactiva ? 'La solicitud de firma terminó' : 'Esperando firma del paciente'}
         </div>
-        {estado?.solicitada === false && !estado?.firmada && (
-          <div style={{ marginTop: 14, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', color: T.red }}>
-            La solicitud ya no está activa
-          </div>
-        )}
+        <div style={{ fontFamily: T.font, fontSize: 13, color: T.gray3, marginTop: 6, lineHeight: 1.5 }}>
+          {inactiva
+            ? 'Se canceló desde el celular o pasaron 15 minutos. Si querés, volvé a pedir la firma.'
+            : 'Abrí holaDoc en tu celular, con tu cuenta, y pasáselo al paciente: le va a aparecer la pantalla para firmar con el dedo. La solicitud dura 15 minutos.'}
+        </div>
         <div style={{ marginTop: 22 }}>
-          <Btn variant="outline" onClick={cancelar} fullWidth>Cancelar</Btn>
+          <Btn variant="outline" onClick={cancelar} fullWidth>{inactiva ? 'Cerrar' : 'Cancelar'}</Btn>
         </div>
       </div>
     </div>

@@ -586,6 +586,12 @@ export function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
                 <span style={{ fontFamily: T.mono, fontSize: 12, fontWeight: 500, color: T.gray4, whiteSpace: 'nowrap' }}>{fmtFecha(c.fecha || c.dateCreated)}</span>
                 <span style={{ fontSize: 12, color: T.gray5 }}>{fmtRelativa(c.fecha || c.dateCreated)}</span>
               </span>
+              {c.firmada && !anulada && (
+                <span title={c.firmaFecha ? `Firmada por el paciente el ${fmtFechaHora(c.firmaFecha)}` : 'Firmada por el paciente'}
+                  style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '3px 8px', borderRadius: 100, color: T.white, background: T.black, whiteSpace: 'nowrap' }}>
+                  ✓ Firmada
+                </span>
+              )}
               {c.cantidadEdiciones > 0 && (
                 <span onClick={e => { e.stopPropagation(); setHovEditada(false); setVerHistorial(true) }} title="Ver historial de cambios"
                   onMouseEnter={() => setHovEditada(true)} onMouseLeave={() => setHovEditada(false)}
@@ -625,6 +631,16 @@ export function TLConsultaCard({ c, fmtMonto, fmtTipo, onEditar, apiFetch }) {
               ? <div style={{ fontSize: 14, color: T.gray4, lineHeight: 1.65, fontFamily: T.font }}>{detalle}</div>
               : <div style={{ fontSize: 13, color: T.gray5, fontStyle: 'italic', fontFamily: T.font }}>Sin descripción adicional</div>
             }
+            {c.notas?.length > 0 && (
+              <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {c.notas.map(n => (
+                  <div key={n.id} style={{ padding: '8px 10px', borderRadius: 8, background: T.gray2, border: `1px solid ${T.gray1}`, fontFamily: T.font, fontSize: 13, color: T.gray3, lineHeight: 1.5 }}>
+                    <strong style={{ color: T.black }}>Nota aclaratoria · {fmtFechaHora(n.creadaEn)}:</strong>{' '}
+                    <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{n.texto}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {c.archivos?.length > 0 && (
               <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {c.archivos.map(arch => (
