@@ -9,7 +9,8 @@ import { Odontograma } from '../components/Odontograma.jsx'
 import { ObrasSocialesList, TIPO_PAGO } from './VistaPacientes.jsx'
 export const VACÍO_CO_DET = { consultorioId: '', fecha: hoyISO(), descripcion: '', monto: '', tipoPago: 'PARTICULAR' }
 
-export function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbrirEstudio, onIrAConsultorios, onIniciarConsulta, onEditarConsulta, onEditarPaciente, usuario }) {
+/** sinEstudios: plan Inicial — sin el módulo Estudios (editor de radiografías). */
+export function DetallePaciente({ apiFetch, id, sinEstudios = false, onVolver, onNuevoEstudio, onAbrirEstudio, onIrAConsultorios, onIniciarConsulta, onEditarConsulta, onEditarPaciente, usuario }) {
   const isMobile = useIsMobile()
   const demoMode = useContext(DemoContext)
   const [paciente,        setPaciente]        = useState(null)
@@ -87,11 +88,12 @@ export function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbri
   }, [apiFetch, id])
 
   const cargarEstudiosPaciente = useCallback(async () => {
+    if (sinEstudios) { setEstudiosList([]); setCargandoAnal(false); return }
     setCargandoAnal(true)
     const res = await apiFetch(`/estudios/paciente/${id}`)
     if (res?.ok) setEstudiosList(await res.json())
     setCargandoAnal(false)
-  }, [apiFetch, id])
+  }, [apiFetch, id, sinEstudios])
 
   async function handleEliminarEstudio(estudioId) {
     if (!await openConfirm('¿Eliminar este estudio?')) return
@@ -152,7 +154,7 @@ export function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbri
             {[
               { key: 'historia',    label: 'Historia', count: !cargandoCO ? consultas.filter(c => !c.anulada).length : null },
               esOdontologo && { key: 'odontograma', label: 'Odontograma' },
-              { key: 'estudios',    label: 'Estudios', count: !cargandoAnal ? estudiosList.length : null },
+              !sinEstudios && { key: 'estudios',    label: 'Estudios', count: !cargandoAnal ? estudiosList.length : null },
             ].filter(Boolean).map(({ key, label, count }) => (
               <button key={key} onClick={() => setTab(key)} style={{ padding: '12px 16px', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', border: 'none', borderBottom: tab === key ? `2px solid ${T.black}` : '2px solid transparent', background: 'none', color: tab === key ? T.black : T.gray5, cursor: 'pointer', fontFamily: T.font, fontWeight: tab === key ? 500 : 400, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 6 }}>
                 {label}
@@ -254,7 +256,7 @@ export function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbri
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: `1px solid ${T.gray1}`, background: T.white }}>
         <BackBtn onClick={onVolver} />
         <div style={{ display: 'flex', gap: 8 }}>
-          <Btn variant="outline" onClick={onNuevoEstudio}>+ Nuevo estudio</Btn>
+          {!sinEstudios && <Btn variant="outline" onClick={onNuevoEstudio}>+ Nuevo estudio</Btn>}
           <Btn onClick={onIniciarConsulta}>Iniciar consulta</Btn>
         </div>
       </div>
@@ -366,7 +368,7 @@ export function DetallePaciente({ apiFetch, id, onVolver, onNuevoEstudio, onAbri
               {[
                 { key: 'historia',    label: 'Historia clínica', count: !cargandoCO ? consultas.filter(c => !c.anulada).length : null },
                 usuario?.especialidadNombre?.toLowerCase().includes('odontolog') && { key: 'odontograma', label: 'Odontograma', count: null },
-                { key: 'estudios',    label: 'Estudios',         count: !cargandoAnal ? estudiosList.length : null },
+                !sinEstudios && { key: 'estudios',    label: 'Estudios',         count: !cargandoAnal ? estudiosList.length : null },
               ].filter(Boolean).map(({ key, label, count }) => (
                 <button key={key} onClick={() => setTab(key)} style={{ padding: '16px 0', marginRight: 28, fontSize: 14, fontWeight: 600, border: 'none', borderBottom: tab === key ? `2px solid ${T.black}` : '2px solid transparent', background: 'none', color: tab === key ? T.black : T.gray3, cursor: 'pointer', fontFamily: T.font, marginBottom: -1, display: 'flex', alignItems: 'center', gap: 6 }}>
                   {label}

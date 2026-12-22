@@ -30,15 +30,38 @@ export function LoginLogo({ dark, size = 18 }) {
   )
 }
 
-// ── Precios de los planes (fuente de verdad del front) ──
-// Cambiar acá si actualiza el pricing. El back tiene su propia copia en AdminNotificationService.
-export const PLAN_MENSUAL_PRECIO = 28900
+// ── Planes de la landing ──
+// Los precios los cargan los admins (pantalla "Precios") y se leen de la base al abrir la landing.
+// Estos son los del documento comercial: solo se muestran si la API no responde.
+export const PRECIOS_PLANES_RESPALDO = { INICIAL: 32900, PROFESIONAL: 44900 }
 
-export const PLAN_ANUAL_PRECIO   = 21900
-
-export const PLAN_ANUAL_TOTAL    = PLAN_ANUAL_PRECIO * 12
-
-export const PLAN_AHORRO_PCT     = Math.round((1 - PLAN_ANUAL_PRECIO / PLAN_MENSUAL_PRECIO) * 100)
+// Qué incluye cada plan (tabla "Los tres planes y el reparto de funciones" de la propuesta).
+// El plan Consultorio no se muestra todavía: falta usuarios y permisos.
+export const PLANES_LANDING = [
+  {
+    key: 'INICIAL', nombre: 'Inicial', para: 'Para el profesional que arranca',
+    incluye: [
+      '1 profesional y 1 consultorio',
+      'Pacientes y turnos con Google Calendar',
+      'Historia clínica con adjuntos, PDF y registro de accesos',
+      'Odontograma para odontología',
+      'Registro del cobro en cada consulta',
+      'Firma del paciente en el celular',
+      'Soporte en horario fijo',
+    ],
+  },
+  {
+    key: 'PROFESIONAL', nombre: 'Profesional', para: 'Para el profesional con movimiento', destacado: true,
+    intro: 'Todo lo del Inicial, más:',
+    incluye: [
+      'Varios consultorios',
+      'Finanzas completa: resumen, movimientos, pendientes, egresos y estadística anual',
+      'Cobro de obras sociales en lote',
+      'Editor de radiografías: anotaciones, mediciones de ángulos y longitudes',
+      'Soporte prioritario',
+    ],
+  },
+]
 
 export function VistaLogin({ onLogin }) {
   const isMobile = useIsMobile()
@@ -49,9 +72,22 @@ export function VistaLogin({ onLogin }) {
   const [guiaForm,        setGuiaForm]        = useState({ email: '', whatsapp: '' })
   const [turnstileToken,  setTurnstileToken]  = useState(null)
   const [faqAbierta,      setFaqAbierta]      = useState(null)
-  const [planAnual,       setPlanAnual]       = useState(true)
+  const [planElegido,     setPlanElegido]     = useState('PROFESIONAL')
+  const [precios,         setPrecios]         = useState(PRECIOS_PLANES_RESPALDO)
   const turnstileRef      = useRef(null)
   const turnstileWidgetId = useRef(null)
+
+  // Precios actuales de los planes (los cargan los admins). Si falla, quedan los de respaldo.
+  useEffect(() => {
+    let cancelado = false
+    fetch(`${API_URL}/planes/precios`).then(r => r.ok ? r.json() : null).then(lista => {
+      if (cancelado || !Array.isArray(lista)) return
+      const nuevos = { ...PRECIOS_PLANES_RESPALDO }
+      for (const p of lista) if (p?.plan in nuevos && p.precioMensual > 0) nuevos[p.plan] = p.precioMensual
+      setPrecios(nuevos)
+    }).catch(() => {})
+    return () => { cancelado = true }
+  }, [])
 
   useEffect(() => {
     if (modo !== 'registro' && modo !== 'guia') return
@@ -125,7 +161,7 @@ export function VistaLogin({ onLogin }) {
       const res = await fetchTracked(`${API_URL}/auth/registro`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
-        body:    JSON.stringify({ ...payload, turnstileToken, plan: planAnual ? 'ANUAL' : 'MENSUAL' }),
+        body:    JSON.stringify({ ...payload, turnstileToken, planContratado: planElegido }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -183,6 +219,7 @@ export function VistaLogin({ onLogin }) {
   const abrirLogin    = () => { setModo('login');    setError(null) }
   const abrirGuia     = () => { setModo('guia');     setError(null); setGuiaForm({ email: '', whatsapp: '' }) }
   const abrirRegistro = () => { setModo('registro'); setError(null); setForm({ nombre: '', apellido: '', email: '', confirmarEmail: '' }) }
+  const registrarConPlan = plan => { setPlanElegido(plan); abrirRegistro() }
   const cerrarModal = () => { setModo('landing'); setError(null) }
   const scrollA = (id) => (e) => {
     e.preventDefault()
@@ -246,7 +283,7 @@ export function VistaLogin({ onLogin }) {
   ]
 
   const pasosSuscripcion = [
-    { title: 'Elegí tu plan',      desc: 'Mensual o anual desde la sección de precios.' },
+    { title: 'Elegí tu plan',      desc: 'Inicial o Profesional, desde la sección de planes.' },
     { title: 'Solicitá tu cuenta', desc: 'Completás tus datos con el plan elegido y enviás el formulario.' },
     { title: 'Pagá con seguridad', desc: 'Te enviamos por mail el link de Mercado Pago. Cuando confirmemos el cobro, activamos tu cuenta.',
       icon: <img src="/landing/mp-logo-sin-fondo.png" alt="Mercado Pago" style={{ height: 18, width: 'auto', display: 'inline-block', verticalAlign: 'middle', marginLeft: 8 }} /> },
@@ -255,7 +292,7 @@ export function VistaLogin({ onLogin }) {
 
   const faqs = [
     { q: '¿Qué es HolaDoc?',                    a: 'Un sistema web para que profesionales de la salud gestionen sus turnos, pacientes, historia clínica y finanzas desde un solo lugar, sin necesidad de instalar nada.' },
-    { q: '¿Cuánto cuesta?',                     a: `$${fmtPrecio(PLAN_MENSUAL_PRECIO)}/mes en plan mensual, o $${fmtPrecio(PLAN_ANUAL_PRECIO)}/mes si contratás por año (ahorrás ~${PLAN_AHORRO_PCT}%). Un solo plan que incluye todas las funcionalidades sin límites, con soporte por mail y WhatsApp. Además tenés 7 días de prueba gratis para conocer el sistema sin cargo.` },
+    { q: '¿Cuánto cuesta?',                     a: `Plan Inicial: $${fmtPrecio(precios.INICIAL)} por mes. Plan Profesional: $${fmtPrecio(precios.PROFESIONAL)} por mes. Precios finales, IVA incluido. El Inicial tiene pacientes, turnos, historia clínica, firma del paciente y el registro del cobro en cada consulta, con un consultorio. El Profesional suma Finanzas completa, varios consultorios, cobro de obras sociales en lote y el editor de radiografías. Además tenés 15 días de prueba gratis para conocer el sistema sin cargo.` },
     { q: '¿Para quién está dirigido?',          a: 'Para cualquier profesional de la salud que atienda pacientes: odontólogos, kinesiólogos, psicólogos, nutricionistas, médicos generalistas, entre otros. Las funciones específicas como el odontograma aparecen solo si tu especialidad lo requiere.' },
   ]
 
@@ -479,87 +516,59 @@ export function VistaLogin({ onLogin }) {
         </div>
       </section>
 
-      {/* ── PRECIO ───────────────────────────────────────────── */}
+      {/* ── PLANES ───────────────────────────────────────────── */}
       <section id="precio" style={{ background: T.gray2, padding: isMobile ? '60px 20px' : '100px 40px', borderTop: `1px solid ${T.gray1}` }}>
-        <div style={{ maxWidth: 640, margin: '0 auto' }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
           <div style={{ textAlign: 'center', marginBottom: 40 }}>
-            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Precio</div>
-            <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Un plan, todo incluido</h2>
-            <p style={{ margin: '14px auto 0', fontSize: isMobile ? 14.5 : 16, lineHeight: 1.6, color: T.gray4, maxWidth: 480 }}>
-              Sin niveles ni funcionalidades bloqueadas. Todo lo que ves en HolaDoc lo tenés desde el primer día.
+            <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray4, marginBottom: 10 }}>Planes</div>
+            <h2 style={{ margin: 0, fontSize: isMobile ? 28 : 38, fontWeight: 800, letterSpacing: '-0.028em', color: T.black }}>Elegí tu plan</h2>
+            <p style={{ margin: '14px auto 0', fontSize: isMobile ? 14.5 : 16, lineHeight: 1.6, color: T.gray4, maxWidth: 500 }}>
+              Precios finales por mes, IVA incluido. Sin permanencia: cambiás de plan o te das de baja cuando quieras.
             </p>
           </div>
 
-          <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 20, padding: isMobile ? '32px 24px' : '44px 40px', boxShadow: '0 20px 50px rgba(0,0,0,0.08)' }}>
-
-            {/* Toggle Mensual / Anual */}
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
-              <div style={{ background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: 4, display: 'inline-flex', gap: 2 }}>
-                <button onClick={() => setPlanAnual(false)}
-                  style={{ background: !planAnual ? T.black : 'transparent', color: !planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '8px 18px', fontFamily: T.font, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s' }}>
-                  Mensual
-                </button>
-                <button onClick={() => setPlanAnual(true)}
-                  style={{ background: planAnual ? T.black : 'transparent', color: planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '8px 18px', fontFamily: T.font, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                  Anual
-                  <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 12, fontWeight: 800, padding: '2px 6px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Precio */}
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>Plan HolaDoc completo</div>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, marginTop: 14 }}>
-                <span style={{ fontSize: isMobile ? 26 : 30, fontWeight: 700, color: T.gray4, letterSpacing: '-0.02em' }}>$</span>
-                <span style={{ fontSize: isMobile ? 52 : 64, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, color: T.black }}>
-                  {fmtPrecio(planAnual ? PLAN_ANUAL_PRECIO : PLAN_MENSUAL_PRECIO)}
-                </span>
-              </div>
-              <div style={{ fontSize: 13.5, color: T.gray4, marginTop: 6 }}>
-                por mes
-              </div>
-              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, minHeight: 16 }}>
-                {planAnual && (
-                  <span>Pagás ${fmtPrecio(PLAN_ANUAL_TOTAL)} una vez y te olvidás por el resto del año</span>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: 20, alignItems: 'stretch' }}>
+            {PLANES_LANDING.map(plan => (
+              <div key={plan.key} style={{ background: T.white, border: plan.destacado ? `2px solid ${T.black}` : `1px solid ${T.gray1}`, borderRadius: 20, padding: isMobile ? '28px 22px' : '36px 32px', boxShadow: plan.destacado ? '0 20px 50px rgba(0,0,0,0.10)' : '0 6px 20px rgba(0,0,0,0.04)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+                {plan.destacado && (
+                  <span style={{ position: 'absolute', top: -13, left: '50%', transform: 'translateX(-50%)', background: T.black, color: T.white, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', padding: '5px 14px', borderRadius: 100, whiteSpace: 'nowrap' }}>Más completo</span>
                 )}
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                  <span>Pago seguro con Mercado Pago</span>
-                  <img src="/landing/mp-logo.png" alt="Mercado Pago" style={{ height: 16, width: 'auto', display: 'inline-block' }} />
+                <div style={{ textAlign: 'center' }}>
+                  <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>Plan {plan.nombre}</div>
+                  <div style={{ fontSize: 13.5, color: T.gray4, marginTop: 6 }}>{plan.para}</div>
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4, marginTop: 16 }}>
+                    <span style={{ fontSize: isMobile ? 24 : 28, fontWeight: 700, color: T.gray4, letterSpacing: '-0.02em' }}>$</span>
+                    <span style={{ fontSize: isMobile ? 48 : 56, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, color: T.black }}>{fmtPrecio(precios[plan.key])}</span>
+                  </div>
+                  <div style={{ fontSize: 13.5, color: T.gray4, marginTop: 6 }}>por mes</div>
                 </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 28, marginBottom: 28, flex: 1 }}>
+                  {plan.intro && <div style={{ fontSize: 13.5, fontWeight: 700, color: T.black }}>{plan.intro}</div>}
+                  {plan.incluye.map(f => (
+                    <div key={f} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 14, color: T.black, lineHeight: 1.5 }}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 2 }}>
+                        <circle cx="12" cy="12" r="10" fill={T.black} />
+                        <path d="M8 12l3 3 5-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                      <span>{f}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <button onClick={() => registrarConPlan(plan.key)}
+                  style={{ width: '100%', padding: '14px 26px', background: plan.destacado ? T.black : T.white, color: plan.destacado ? T.white : T.black, border: `1.5px solid ${T.black}`, borderRadius: 12, fontFamily: T.font, fontSize: 15, fontWeight: 700, cursor: 'pointer', transition: 'transform 0.15s, box-shadow 0.15s' }}
+                  onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 22px rgba(0,0,0,0.15)' }}
+                  onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none' }}>
+                  Empezar con {plan.nombre}
+                </button>
               </div>
-            </div>
+            ))}
+          </div>
 
-            {/* Features incluidas */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 32, marginBottom: 32, maxWidth: 400, marginLeft: 'auto', marginRight: 'auto' }}>
-              {[
-                'Pacientes ilimitados',
-                'Turnos sincronizados con Google Calendar',
-                'Historia clínica + odontograma para odontología',
-                'Cobros, ingresos y egresos con reportes',
-                'Estudios con anotaciones (radiografías, cefalometría)',
-                'Soporte por mail y WhatsApp',
-              ].map((f, i) => (
-                <div key={i} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', fontSize: 14, color: T.black, lineHeight: 1.5 }}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0, marginTop: 2 }}>
-                    <circle cx="12" cy="12" r="10" fill={T.black} />
-                    <path d="M8 12l3 3 5-6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-                  <span>{f}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* CTA */}
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <button onClick={abrirRegistro}
-                style={{ width: '100%', maxWidth: 320, padding: '14px 26px', background: T.black, color: T.white, border: 'none', borderRadius: 12, fontFamily: T.font, fontSize: 15, fontWeight: 700, cursor: 'pointer', transition: 'transform 0.15s, box-shadow 0.15s', boxShadow: '0 4px 14px rgba(0,0,0,0.15)' }}
-                onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 8px 22px rgba(0,0,0,0.22)' }}
-                onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.15)' }}>
-                Solicitar acceso
-              </button>
-            </div>
-
+          <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 6, fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }}>
+            <span>Pago seguro con Mercado Pago</span>
+            <img src="/landing/mp-logo.png" alt="Mercado Pago" style={{ height: 16, width: 'auto', display: 'inline-block' }} />
           </div>
         </div>
       </section>
@@ -702,39 +711,30 @@ export function VistaLogin({ onLogin }) {
             {/* REGISTRO */}
             {modo === 'registro' && (
               <form onSubmit={handleRegistro}>
-                {/* Selector de plan — mini versión del toggle de la sección de precio. Arranca
-                    seteado con la opción que el usuario eligió en el pricing card; puede cambiarla
-                    directo desde acá sin volver arriba. */}
+                {/* Plan elegido: arranca con el que tocó en la sección de planes y se puede cambiar acá. */}
                 <div style={{ padding: '16px', marginBottom: 18, background: T.gray2, border: `1px solid ${T.gray1}`, borderRadius: 12 }}>
                   <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, textAlign: 'center', marginBottom: 12 }}>
                     Plan seleccionado
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
                     <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 100, padding: 3, display: 'inline-flex', gap: 2 }}>
-                      <button type="button" onClick={() => setPlanAnual(false)}
-                        style={{ background: !planAnual ? T.black : 'transparent', color: !planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s' }}>
-                        Mensual
-                      </button>
-                      <button type="button" onClick={() => setPlanAnual(true)}
-                        style={{ background: planAnual ? T.black : 'transparent', color: planAnual ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        Anual
-                        <span style={{ background: '#dcfce7', color: '#16a34a', fontSize: 12, fontWeight: 800, padding: '1px 5px', borderRadius: 100, letterSpacing: '0.02em' }}>-{PLAN_AHORRO_PCT}%</span>
-                      </button>
+                      {PLANES_LANDING.map(plan => {
+                        const sel = planElegido === plan.key
+                        return (
+                          <button key={plan.key} type="button" onClick={() => setPlanElegido(plan.key)}
+                            style={{ background: sel ? T.black : 'transparent', color: sel ? T.white : T.gray4, border: 'none', borderRadius: 100, padding: '6px 14px', fontFamily: T.font, fontSize: 12, fontWeight: 700, cursor: 'pointer', transition: 'all 0.18s' }}>
+                            {plan.nombre}
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
-                  <div style={{ textAlign: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4 }}>
-                      <span style={{ fontSize: 18, fontWeight: 700, color: T.gray4, letterSpacing: '-0.02em' }}>$</span>
-                      <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, color: T.black }}>
-                        {fmtPrecio(planAnual ? PLAN_ANUAL_PRECIO : PLAN_MENSUAL_PRECIO)}
-                      </span>
-                      <span style={{ fontSize: 12, color: T.gray4 }}>/mes</span>
-                    </div>
-                    {planAnual && (
-                      <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5, marginTop: 6 }}>
-                        Pago único de ${fmtPrecio(PLAN_ANUAL_TOTAL)} al año
-                      </div>
-                    )}
+                  <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 4 }}>
+                    <span style={{ fontSize: 18, fontWeight: 700, color: T.gray4, letterSpacing: '-0.02em' }}>$</span>
+                    <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: '-0.035em', lineHeight: 1, color: T.black }}>
+                      {fmtPrecio(precios[planElegido])}
+                    </span>
+                    <span style={{ fontSize: 12, color: T.gray4 }}>/mes</span>
                   </div>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 14 }}>

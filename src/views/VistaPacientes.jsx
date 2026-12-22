@@ -238,7 +238,7 @@ export function VistaEditarPaciente({ apiFetch, id, onVolver, onGuardado }) {
   )
 }
 
-export function VistaPacientes({ apiFetch, onIrAConsultorios, usuario }) {
+export function VistaPacientes({ apiFetch, onIrAConsultorios, usuario, sinEstudios = false }) {
   const [sub,              setSub]              = useState('lista')
   const [pacienteId,       setPacienteId]       = useState(null)
   const [estudioIdAbierto, setEstudioIdAbierto] = useState(null)
@@ -255,9 +255,9 @@ export function VistaPacientes({ apiFetch, onIrAConsultorios, usuario }) {
 
   if (sub === 'lista')            return <ListaPacientes apiFetch={apiFetch} onDetalle={abrirDetalle} onNuevo={() => setSub('nuevo')} />
   if (sub === 'nuevo')            return <VistaNuevoPaciente apiFetch={apiFetch} onVolver={() => setSub('lista')} onCreado={abrirDetalle} />
-  if (sub === 'detalle')          return <DetallePaciente apiFetch={apiFetch} id={pacienteId} onVolver={volver} onNuevoEstudio={abrirNuevoEstudio} onAbrirEstudio={abrirEstudioExistente} onIrAConsultorios={onIrAConsultorios} onIniciarConsulta={abrirNuevaConsulta} onEditarConsulta={abrirEditarConsulta} onEditarPaciente={abrirEditarPaciente} usuario={usuario} />
+  if (sub === 'detalle')          return <DetallePaciente apiFetch={apiFetch} id={pacienteId} sinEstudios={sinEstudios} onVolver={volver} onNuevoEstudio={abrirNuevoEstudio} onAbrirEstudio={abrirEstudioExistente} onIrAConsultorios={onIrAConsultorios} onIniciarConsulta={abrirNuevaConsulta} onEditarConsulta={abrirEditarConsulta} onEditarPaciente={abrirEditarPaciente} usuario={usuario} />
   if (sub === 'editar-paciente')  return <VistaEditarPaciente apiFetch={apiFetch} id={pacienteId} onVolver={volverADetalle} onGuardado={volverADetalle} />
-  if (sub === 'estudios')         return <VistaEstudios apiFetch={apiFetch} pacienteIdInicial={pacienteId} estudioIdInicial={estudioIdAbierto} onVolver={volverADetalle} />
+  if (sub === 'estudios' && !sinEstudios) return <VistaEstudios apiFetch={apiFetch} pacienteIdInicial={pacienteId} estudioIdInicial={estudioIdAbierto} onVolver={volverADetalle} />
   if (sub === 'nueva-consulta')   return <VistaNuevaConsulta apiFetch={apiFetch} pacienteId={pacienteId} onVolver={volverADetalle} usuario={usuario} consulta={consultaActual} />
   return null
 }
