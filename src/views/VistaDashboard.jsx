@@ -91,7 +91,8 @@ export function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 m
   )
 }
 
-export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial }) {
+/** sinFinanzas: plan Inicial — no se muestra plata (ingresos del mes ni cobros pendientes). */
+export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial, sinFinanzas = false }) {
   const isMobile     = useIsMobile()
   const [dash,        setDash]        = useState(null)
   const [turnosHoy,   setTurnosHoy]   = useState([])
@@ -258,7 +259,7 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
         </div>
 
         {/* ── Alertas: turnos próximos 7 días + cobros históricos OS ── */}
-        {!cargando && dash != null && (dash.turnosPendientesManana > 0 || dash.cobrosPendientesCantidad > 0) && (
+        {!cargando && dash != null && (dash.turnosPendientesManana > 0 || (!sinFinanzas && dash.cobrosPendientesCantidad > 0)) && (
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: 20 }}>
             {dash.turnosPendientesManana > 0 && (
               <button onClick={() => {
@@ -283,7 +284,7 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
                 <span style={{ fontSize: 18, color: T.gray3 }}>→</span>
               </button>
             )}
-            {dash.cobrosPendientesCantidad > 0 && (
+            {!sinFinanzas && dash.cobrosPendientesCantidad > 0 && (
               <button onClick={() => setVista?.('finanzas')}
                 onMouseEnter={e => { e.currentTarget.style.boxShadow = '0 4px 20px rgba(17,17,17,.07)'; e.currentTarget.style.transform = 'translateY(-1px)' }}
                 onMouseLeave={e => { e.currentTarget.style.boxShadow = 'none'; e.currentTarget.style.transform = 'translateY(0)' }}
@@ -337,8 +338,8 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
               <button onClick={nextMes} disabled={esMesActual} style={{ all: 'unset', cursor: esMesActual ? 'default' : 'pointer', width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: esMesActual ? T.gray2 : T.gray4, fontFamily: T.mono, fontSize: 14 }}>›</button>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : 'repeat(4, 1fr)', padding: isMobile ? '1.25rem' : '1.5rem 1.75rem', gap: isMobile ? '1.25rem' : 0 }}>
-            <div style={{ padding: isMobile ? 0 : '0 1.5rem 0 0', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
+          <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr 1fr' : `repeat(${sinFinanzas ? 3 : 4}, 1fr)`, padding: isMobile ? '1.25rem' : '1.5rem 1.75rem', gap: isMobile ? '1.25rem' : 0 }}>
+            {!sinFinanzas && <div style={{ padding: isMobile ? 0 : '0 1.5rem 0 0', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
               <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Ingresos</div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
                 <span style={{ fontFamily: T.font, fontSize: 18, fontWeight: 300, color: T.gray3, letterSpacing: '-0.02em', lineHeight: 1 }}>$</span>
@@ -347,8 +348,8 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
                 </span>
               </div>
               <span style={{ fontFamily: T.font, fontSize: 12, color: '#16a34a', fontWeight: 700, marginTop: 6, display: 'inline-block' }}>↑ vs {mesAnteriorNombre}</span>
-            </div>
-            <div style={{ padding: isMobile ? 0 : '0 1.5rem', borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
+            </div>}
+            <div style={{ padding: isMobile ? 0 : (sinFinanzas ? '0 1.5rem 0 0' : '0 1.5rem'), borderRight: isMobile ? 'none' : `1px solid #f0f0ec` }}>
               <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginBottom: 10 }}>Consultas</div>
               <div style={{ fontFamily: T.font, fontSize: 32, fontWeight: 800, color: T.black, letterSpacing: '-0.03em', lineHeight: 1 }}>
                 {(cargando || cargandoMes) ? '—' : (dash?.consultasMes ?? 0)}

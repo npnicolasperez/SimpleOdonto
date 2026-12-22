@@ -58,7 +58,11 @@ export function VistaMiCuenta({ apiFetch }) {
   const card  = { background: T.white, border: `1px solid ${T.gray1}`, borderRadius: 12, padding: isMobile ? 16 : 22, display: 'flex', flexDirection: 'column', gap: 10 }
   const label = { fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray5 }
   const texto = { fontFamily: T.font, fontSize: 14, color: T.gray4, lineHeight: 1.55 }
-  const PLANES = { MENSUAL: 'Plan mensual', ANUAL: 'Plan anual' }
+  const PLANES_CONTRATADOS = { INICIAL: 'Plan Inicial', PROFESIONAL: 'Plan Profesional', CONSULTORIO: 'Plan Consultorio' }
+  const PERIODICIDAD = { MENSUAL: 'mensual', ANUAL: 'anual' }
+  const nombrePlan = PLANES_CONTRATADOS[cuenta?.planContratado]
+  const periodo    = PERIODICIDAD[cuenta?.plan]
+  const textoPlan  = nombrePlan ? [nombrePlan, periodo].filter(Boolean).join(' · ') : (periodo ? `Plan ${periodo}` : '')
 
   if (error) return <div style={{ padding: 32 }}><ErrorMsg>{error}</ErrorMsg></div>
   if (!cuenta) return <Cargando />
@@ -73,7 +77,7 @@ export function VistaMiCuenta({ apiFetch }) {
           <div style={texto}>
             {cuenta.email}
             {cuenta.especialidad && <> · {cuenta.especialidad}</>}
-            {cuenta.plan && <> · {PLANES[cuenta.plan] ?? cuenta.plan}</>}
+            {textoPlan && <> · {textoPlan}</>}
           </div>
         </div>
 
@@ -208,7 +212,8 @@ export function PanelSolicitarBaja({ apiFetch, cantidadPacientes, onCerrar, onSo
   )
 }
 
-export function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
+/** maxConsultorios: límite del plan (1 en el Inicial); null = sin límite. */
+export function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada, maxConsultorios = null }) {
   const isMobile = useIsMobile()
   const [tab,     setTab]     = useState(tabInicial || 'medios-pago')
   const [counts,  setCounts]  = useState({})
@@ -302,6 +307,10 @@ export function VistaAjustes({ apiFetch, tabInicial, onTabInicialUsada }) {
           placeholder={activo.placeholder}
           searchPlaceholder={activo.searchPlaceholder}
           onCountChange={next => onCountChange(activo.key, next)}
+          maxItems={activo.key === 'consultorios' ? maxConsultorios : null}
+          avisoLimite={maxConsultorios === 1
+            ? 'Tu plan Inicial incluye un consultorio. Para sumar otro, pasate al plan Profesional.'
+            : `Tu plan incluye hasta ${maxConsultorios} consultorios. Para sumar otro, pasate al plan Profesional.`}
         />}
       </div>
     </div>
@@ -361,7 +370,7 @@ export function NombreRow({ item, onEditar, onEliminar, isLast }) {
   )
 }
 
-export function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panelTitulo, panelTituloEditar, addLabel, msgVacio, msgConfirmar, placeholder, searchPlaceholder, onCountChange, embedded = true }) {
+export function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panelTitulo, panelTituloEditar, addLabel, msgVacio, msgConfirmar, placeholder, searchPlaceholder, onCountChange, embedded = true, maxItems = null, avisoLimite = null }) {
   const isMobile = useIsMobile()
   const [items,     setItems]     = useState(initialItems ?? [])
   const [cargando,  setCargando]  = useState(initialItems == null)
@@ -427,13 +436,16 @@ export function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panel
     : items
 
   const msgEmpty = buscar.trim() ? 'Sin resultados' : msgVacio
+  // Límite del plan: se puede editar y borrar lo cargado, pero no sumar más.
+  const enLimite = maxItems != null && !cargando && items.length >= maxItems
+  const puedeAgregar = !enLimite
 
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: T.gray2 }}>
       {!embedded && (
         <PageBar>
           <PageTitle>{titulo}</PageTitle>
-          {!isMobile && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
+          {!isMobile && puedeAgregar && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
         </PageBar>
       )}
 
@@ -446,8 +458,13 @@ export function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panel
             <input value={buscar} onChange={e => setBuscar(e.target.value)} placeholder={searchPlaceholder || 'Buscar…'}
               style={{ border: 'none', outline: 'none', background: 'transparent', fontSize: 14, fontFamily: T.font, color: T.black, letterSpacing: '0.01em', width: '100%', paddingRight: 16 }} />
           </div>
-          {!isMobile && embedded && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
+          {!isMobile && embedded && puedeAgregar && <Btn onClick={abrirNuevo}>{addLabel}</Btn>}
         </div>
+        {enLimite && avisoLimite && (
+          <div style={{ marginBottom: 18, padding: '12px 16px', borderRadius: 12, background: T.white, border: `1px solid ${T.gray1}`, fontFamily: T.font, fontSize: 13, color: T.gray4, lineHeight: 1.5, flexShrink: 0 }}>
+            {avisoLimite}
+          </div>
+        )}
 
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {cargando ? (
@@ -488,7 +505,7 @@ export function VistaABMSimple({ apiFetch, endpoint, initialItems, titulo, panel
       {dialog}
       {alertDialog}
 
-      {isMobile && !panelOpen && (
+      {isMobile && !panelOpen && puedeAgregar && (
         <FabAcciones acciones={[
           { label: addLabel.replace(/^[+ ]+/, ''), onClick: abrirNuevo, variant: 'primary' },
         ]} />

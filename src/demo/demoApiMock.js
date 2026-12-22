@@ -434,7 +434,7 @@ export async function demoApiFetch(path, opts = {}) {
 
   // ── MI CUENTA ────────────────────────────────────────────────────
   if (method === 'GET' && pathname === '/cuenta') {
-    return jsonRes({ nombre: 'Demo', apellido: 'HolaDoc', email: 'demo@holadocapp.com', especialidad: 'Odontología', plan: 'ANUAL',
+    return jsonRes({ nombre: 'Demo', apellido: 'HolaDoc', email: 'demo@holadocapp.com', especialidad: 'Odontología', plan: 'ANUAL', planContratado: 'PROFESIONAL',
       cantidadPacientes: store.pacientes.length, ultimaExportacionHcEn: null, bajaSolicitadaEn: null, motivoBaja: null })
   }
   if (pathname === '/cuenta/historias-clinicas.zip' || pathname === '/cuenta/solicitar-baja') {

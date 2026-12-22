@@ -31,7 +31,7 @@ export default function App() {
   })
 
   function handleLogin(data) {
-    const u = { nombre: data.nombre, apellido: data.apellido, email: data.email, perfilCompleto: data.perfilCompleto !== false, foto: data.foto || null, especialidadNombre: data.especialidadNombre || null, esAdmin: data.esAdmin === true }
+    const u = { nombre: data.nombre, apellido: data.apellido, email: data.email, perfilCompleto: data.perfilCompleto !== false, foto: data.foto || null, especialidadNombre: data.especialidadNombre || null, esAdmin: data.esAdmin === true, planContratado: data.planContratado || null }
     localStorage.setItem('so_token', data.token)
     localStorage.setItem('so_usuario', JSON.stringify(u))
     setToken(data.token); setUsuario(u)
@@ -211,6 +211,31 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
   // Modo demo: usa el apiFetch mockeado que le pasa DemoApp. Modo normal: construye el real.
   const apiFetch = apiFetchProp || apiFetchReal
 
+  // Plan de la cuenta (Inicial / Profesional / Consultorio). Viene con el login, pero se vuelve a
+  // pedir al abrir la app: si se cambia el plan a mano, se ve sin tener que volver a iniciar sesión.
+  // Sin dato (sesiones anteriores a los planes, demo) = todas las funciones.
+  const [planContratado, setPlanContratado] = useState(usuario?.planContratado || null)
+  useEffect(() => {
+    if (demoMode) return
+    let cancelado = false
+    apiFetch('/cuenta').then(async res => {
+      if (cancelado || !res?.ok) return
+      const plan = (await res.json().catch(() => null))?.planContratado
+      if (!plan || cancelado) return
+      setPlanContratado(plan)
+      try {
+        const guardado = JSON.parse(localStorage.getItem('so_usuario'))
+        if (guardado && guardado.planContratado !== plan) localStorage.setItem('so_usuario', JSON.stringify({ ...guardado, planContratado: plan }))
+      } catch { /* sin datos guardados: no pasa nada */ }
+    })
+    return () => { cancelado = true }
+  }, [apiFetch, demoMode])
+  const esInicial = planContratado === 'INICIAL'
+  // El Inicial no incluye Finanzas: si quedó abierta (cambio de plan), vuelve a Inicio.
+  useEffect(() => {
+    if (esInicial && (vista === 'finanzas' || vista === 'editar-consulta')) setVista('dashboard')
+  }, [esInicial, vista])
+
   return (
     <div style={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column', background: T.white, overflow: 'hidden' }}>
 
@@ -278,6 +303,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
               const visibles = NAV_ITEMS
                 .filter(({ adminOnly }) => !(adminOnly && !usuario?.esAdmin))
                 .filter(({ key }) => !demoMode || DEMO_VISTAS_PERMITIDAS.has(key))
+                .filter(({ key }) => !(esInicial && key === 'finanzas'))
               const grupos = []
               const map = new Map()
               for (const it of visibles) {
@@ -311,12 +337,12 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
 
         {/* main */}
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: T.gray2 }}>
-          {vista === 'dashboard'      && <VistaDashboard apiFetch={apiFetch} usuario={usuario} setVista={setVista} setTurnosFechaInicial={setTurnosFechaInicial} />}
+          {vista === 'dashboard'      && <VistaDashboard apiFetch={apiFetch} usuario={usuario} setVista={setVista} setTurnosFechaInicial={setTurnosFechaInicial} sinFinanzas={esInicial} />}
           {vista === 'pacientes'      && <VistaPacientes apiFetch={apiFetch} onIrAConsultorios={() => { setAjustesTabInicial('consultorios'); setVista('ajustes') }} usuario={usuario} />}
           {vista === 'turnos'         && <VistaTurnos apiFetch={apiFetch} fechaInicial={turnosFechaInicial} />}
-          {vista === 'finanzas'       && <VistaFinanzas apiFetch={apiFetch} mesInicial={finanzasMesInicial} subVistaInicial={finanzasSubVistaInicial} onSubVistaConsumida={() => setFinanzasSubVistaInicial(null)} onIrAConsulta={(consultaId, pacienteId) => { setConsultaEditarInicial({ consultaId, pacienteId }); setFinanzasSubVistaInicial('movimientos'); setVista('editar-consulta') }} />}
-          {vista === 'editar-consulta' && <VistaEditarConsultaDesdeFinanzas apiFetch={apiFetch} consultaEditarInicial={consultaEditarInicial} usuario={usuario} onVolver={() => { setConsultaEditarInicial(null); setVista('finanzas') }} />}
-          {vista === 'ajustes'        && <VistaAjustes apiFetch={apiFetch} tabInicial={ajustesTabInicial} onTabInicialUsada={() => setAjustesTabInicial(null)} />}
+          {vista === 'finanzas' && !esInicial && <VistaFinanzas apiFetch={apiFetch} mesInicial={finanzasMesInicial} subVistaInicial={finanzasSubVistaInicial} onSubVistaConsumida={() => setFinanzasSubVistaInicial(null)} onIrAConsulta={(consultaId, pacienteId) => { setConsultaEditarInicial({ consultaId, pacienteId }); setFinanzasSubVistaInicial('movimientos'); setVista('editar-consulta') }} />}
+          {vista === 'editar-consulta' && !esInicial && <VistaEditarConsultaDesdeFinanzas apiFetch={apiFetch} consultaEditarInicial={consultaEditarInicial} usuario={usuario} onVolver={() => { setConsultaEditarInicial(null); setVista('finanzas') }} />}
+          {vista === 'ajustes'        && <VistaAjustes apiFetch={apiFetch} tabInicial={ajustesTabInicial} onTabInicialUsada={() => setAjustesTabInicial(null)} maxConsultorios={esInicial ? 1 : null} />}
           {vista === 'especialidades' && usuario?.esAdmin && <VistaEspecialidades apiFetch={apiFetch} />}
         </main>
       </div>
