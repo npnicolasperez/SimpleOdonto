@@ -1,4 +1,6 @@
-import { T, Logo, useIsMobile } from './App.jsx'
+import { T } from './lib/theme.js'
+import { Logo } from './components/ui.jsx'
+import { useIsMobile } from './lib/hooks.js'
 
 /**
  * Landing pública gated por token: muestra 2 CTAs para elegir entre la guía visual

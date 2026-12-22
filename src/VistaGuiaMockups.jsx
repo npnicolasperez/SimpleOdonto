@@ -1,4 +1,4 @@
-import { T } from './App.jsx'
+import { T } from './lib/theme.js'
 
 /**
  * Mockups SVG de las pantallas principales de la app. Son representaciones visuales

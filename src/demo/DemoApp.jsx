@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MainLayout, T } from '../App.jsx'
+import { MainLayout } from '../App.jsx'
+import { T } from '../lib/theme.js'
 import { demoApiFetch, resetDemo } from './demoApiMock.js'
 import { USUARIO_DEMO } from './demoSeedData.js'
 import { DemoContext } from './DemoContext.js'

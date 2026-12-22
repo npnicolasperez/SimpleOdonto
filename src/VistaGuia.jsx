@@ -1,4 +1,6 @@
-import { T, useIsMobile, Logo } from './App.jsx'
+import { T } from './lib/theme.js'
+import { useIsMobile } from './lib/hooks.js'
+import { Logo } from './components/ui.jsx'
 import {
   MockupInicio, MockupPacientes, MockupFichaPaciente, MockupTurnos,
   MockupIniciarConsulta, MockupAjustes,
