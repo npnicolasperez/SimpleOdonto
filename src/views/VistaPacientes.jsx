@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { calcularEdad, capitalizar, fechaCorta, fmtFecha, relativeDias } from '../lib/format.js'
 import { T } from '../lib/theme.js'
 import { Btn, DatoClinico, ErrorMsg, FabAcciones, FechaInput, FieldLabel, Input, PageBar, PageTitle, useAlert, useConfirm } from '../components/ui.jsx'
+import { AyudaTelefono } from '../components/whatsapp.jsx'
 import { DetallePaciente } from './DetallePaciente.jsx'
 import { VistaEstudios } from './VistaEstudios.jsx'
 import { VistaNuevaConsulta } from './VistaNuevaConsulta.jsx'
@@ -692,7 +693,6 @@ export function PacienteFormFields({ form, handleChange, setField, apiFetch }) {
   const fRow2  = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.1rem', marginBottom: '1.1rem' }
   const fRow3  = { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1.1rem', marginBottom: '1.1rem' }
   const fInp   = { height: 'auto', padding: '13px 16px', borderRadius: 10, fontSize: 15, border: '1px solid #e0e0dc' }
-  const fHint  = { fontFamily: T.font, fontSize: 12, color: '#6b6b6b', marginTop: 6 }
   const fAlert = { fontFamily: T.font, fontSize: 12, color: '#e05a4a', fontWeight: 600, marginTop: 6 }
 
   return (
@@ -734,9 +734,9 @@ export function PacienteFormFields({ form, handleChange, setField, apiFetch }) {
         <span style={fCLbl}>Contacto</span>
         <div style={fRow2}>
           <div style={fFld}>
-            <label style={fLbl}>Teléfono / WhatsApp</label>
+            <label style={fLbl}>Celular / WhatsApp</label>
             <Input name="telefono" value={form.telefono} onChange={handleChange} style={fInp} placeholder="0351 704-4827" />
-            <p style={fHint}>Se usa para recordatorios de turno</p>
+            <AyudaTelefono valor={form.telefono} />
           </div>
           <div style={fFld}>
             <label style={fLbl}>Email</label>

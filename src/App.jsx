@@ -341,7 +341,7 @@ export function MainLayout({ token, usuario, onLogout, apiFetch: apiFetchProp, d
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: T.gray2 }}>
           {vista === 'dashboard'      && <VistaDashboard apiFetch={apiFetch} usuario={usuario} setVista={setVista} setTurnosFechaInicial={setTurnosFechaInicial} sinFinanzas={esInicial} />}
           {vista === 'pacientes'      && <VistaPacientes apiFetch={apiFetch} onIrAConsultorios={() => { setAjustesTabInicial('consultorios'); setVista('ajustes') }} usuario={usuario} sinEstudios={esInicial} />}
-          {vista === 'turnos'         && <VistaTurnos apiFetch={apiFetch} fechaInicial={turnosFechaInicial} />}
+          {vista === 'turnos'         && <VistaTurnos apiFetch={apiFetch} fechaInicial={turnosFechaInicial} usuario={usuario} />}
           {vista === 'finanzas' && !esInicial && <VistaFinanzas apiFetch={apiFetch} mesInicial={finanzasMesInicial} subVistaInicial={finanzasSubVistaInicial} onSubVistaConsumida={() => setFinanzasSubVistaInicial(null)} onIrAConsulta={(consultaId, pacienteId) => { setConsultaEditarInicial({ consultaId, pacienteId }); setFinanzasSubVistaInicial('movimientos'); setVista('editar-consulta') }} />}
           {vista === 'editar-consulta' && !esInicial && <VistaEditarConsultaDesdeFinanzas apiFetch={apiFetch} consultaEditarInicial={consultaEditarInicial} usuario={usuario} onVolver={() => { setConsultaEditarInicial(null); setVista('finanzas') }} />}
           {vista === 'ajustes'        && <VistaAjustes apiFetch={apiFetch} tabInicial={ajustesTabInicial} onTabInicialUsada={() => setAjustesTabInicial(null)} maxConsultorios={esInicial ? 1 : null} />}

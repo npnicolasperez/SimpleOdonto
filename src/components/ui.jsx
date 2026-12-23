@@ -561,7 +561,7 @@ export function SidePanel({ open, onClose, title, width = 520, footer, children 
 
 /* ─── ConfirmDialog + useConfirm ─────────────────────────────── */
 
-export function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'Eliminar', confirmVariant = 'destructive' }) {
+export function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'Eliminar', confirmVariant = 'destructive', cancelLabel = 'Cancelar' }) {
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', zIndex: 300, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       onClick={onCancel}>
@@ -569,7 +569,7 @@ export function ConfirmDialog({ message, onConfirm, onCancel, confirmLabel = 'El
         onClick={e => e.stopPropagation()}>
         <span style={{ fontFamily: T.font, fontSize: 14, color: T.black, lineHeight: 1.5 }}>{message}</span>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-          <Btn variant="outline" onClick={onCancel}>Cancelar</Btn>
+          <Btn variant="outline" onClick={onCancel}>{cancelLabel}</Btn>
           <Btn variant={confirmVariant} onClick={onConfirm}>{confirmLabel}</Btn>
         </div>
       </div>
@@ -595,7 +595,7 @@ export function useConfirm() {
 
   const dialog = cfg
     ? <ConfirmDialog message={cfg.message} onConfirm={handleConfirm} onCancel={handleCancel}
-        confirmLabel={cfg.confirmLabel} confirmVariant={cfg.confirmVariant} />
+        confirmLabel={cfg.confirmLabel} confirmVariant={cfg.confirmVariant} cancelLabel={cfg.cancelLabel} />
     : null
 
   return { openConfirm, dialog }

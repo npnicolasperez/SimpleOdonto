@@ -81,11 +81,11 @@ export default function VistaGuia() {
       bloques: [
         {
           subtitulo: 'Tu agenda del día',
-          texto: 'La tarjeta negra grande lista los turnos de hoy en orden cronológico. El próximo turno queda destacado en blanco arriba de todo — así siempre sabés cuánto falta para el siguiente paciente. Los demás aparecen en oscuro con un badge de estado (Confirmado en verde, Sin confirmar en naranja).',
+          texto: 'La tarjeta negra grande lista los turnos de hoy en orden cronológico. El próximo turno queda destacado en blanco arriba de todo — así siempre sabés cuánto falta para el siguiente paciente. Cada turno muestra su estado (Confirmado en verde, Pendiente en amarillo) y, si el paciente tiene celular cargado, un botón de WhatsApp para mandarle un recordatorio.',
         },
         {
           subtitulo: 'Alertas de atención',
-          texto: 'Debajo de la agenda ves dos tarjetas con borde naranja que sirven de recordatorio activo: cuántos turnos sin confirmar tenés para mañana (para mandar un WhatsApp) y cuántos cobros de obra social están pendientes (para reclamar el pago o registrar el cobro cuando llegue). Ambas son clickeables y te llevan directo a la pantalla que necesitás.',
+          texto: 'Debajo de la agenda ves dos tarjetas con borde naranja que sirven de recordatorio activo: los turnos pendientes de los próximos 7 días, cada uno con su botón para recordarle por WhatsApp, y cuántos cobros de obra social están pendientes (para reclamar el pago o registrar el cobro cuando llegue). Ambas son clickeables y te llevan directo a la pantalla que necesitás.',
         },
         {
           subtitulo: 'KPIs del mes',
@@ -137,7 +137,7 @@ export default function VistaGuia() {
       bloques: [
         {
           subtitulo: 'Estados y colores',
-          texto: 'Cada turno tiene un estado que se refleja en el color del bloque: Confirmado (verde), Sin confirmar / Pendiente (naranja), Cancelado (rojo). Al clickear un turno se abre un popup con el paciente, el consultorio, el motivo, y botones para confirmar, cancelar o abrir la ficha del paciente.',
+          texto: 'Cada turno tiene un estado que se refleja en el color del bloque: Confirmado (verde), Pendiente (amarillo), Cancelado (rojo). Al clickear un turno se abre un cuadro con el paciente, el consultorio y el motivo, y botones para confirmarlo, recordarle por WhatsApp (si tiene celular cargado), editarlo o cancelarlo.',
         },
         {
           subtitulo: 'Sincronización con Google Calendar',
@@ -145,7 +145,7 @@ export default function VistaGuia() {
         },
         {
           subtitulo: 'Contexto en el Inicio',
-          texto: 'Los turnos de hoy aparecen también en el card negro "Tu agenda de hoy" del Inicio, y los sin confirmar de mañana disparan la alerta naranja. No tenés que estar en la pantalla de Turnos para saber qué se viene.',
+          texto: 'Los turnos de hoy aparecen también en el card negro "Tu agenda de hoy" del Inicio, y los pendientes de los próximos 7 días aparecen en la tarjeta naranja, listos para recordar por WhatsApp. No tenés que estar en la pantalla de Turnos para saber qué se viene.',
         },
       ],
     },

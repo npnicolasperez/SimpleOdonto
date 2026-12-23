@@ -4,6 +4,8 @@ import { MOBILE_BREAKPOINT, useIsMobile } from '../lib/hooks.js'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Btn, ErrorMsg, FabAcciones, Input, PageBar, PageTitle, Textarea, useConfirm } from '../components/ui.jsx'
 import { PacientePicker } from './VistaPacientes.jsx'
+import { AyudaTelefono, BtnRecordarWhatsApp } from '../components/whatsapp.jsx'
+import { puedeRecordar } from '../lib/whatsapp.js'
 export function GoogleCalendarIcon({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
@@ -131,7 +133,7 @@ export function TurnosHoyPanel({ turnos, onClickTurno }) {
   )
 }
 
-export function VistaTurnos({ apiFetch, fechaInicial }) {
+export function VistaTurnos({ apiFetch, fechaInicial, usuario }) {
   const isMobile = useIsMobile()
   const hoy = new Date()
   hoy.setHours(0, 0, 0, 0)
@@ -168,6 +170,7 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
   const [modalOpen,       setModalOpen]       = useState(false)
   const [form,            setForm]            = useState(VACÍO_TURNO)
   const [editId,          setEditId]          = useState(null)
+  const [turnoEditando,   setTurnoEditando]   = useState(null) // para el botón de WhatsApp en el modal
   const [guardando,       setGuardando]       = useState(false)
   const [formErr,         setFormErr]         = useState(null)
   const [pacientes,       setPacientes]       = useState([])
@@ -336,12 +339,13 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
     })
     setUsarPacienteLib(esLib)
     setEditId(turno.id)
+    setTurnoEditando(turno)
     setFormErr(null)
     setModalOpen(true)
     cargarFormDeps()
   }
 
-  function cerrarModal() { setModalOpen(false); setForm(VACÍO_TURNO); setEditId(null); setFormErr(null) }
+  function cerrarModal() { setModalOpen(false); setForm(VACÍO_TURNO); setEditId(null); setTurnoEditando(null); setFormErr(null) }
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -356,6 +360,12 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
     if (usarPacienteLib && !form.nombreLib.trim()) {
       setFormErr('Ingresá el nombre del paciente'); return
     }
+    // Turno nuevo con "Nuevo paciente": se crea el paciente (así queda su celular para el
+    // recordatorio). Al editar un turno viejo sin paciente (ej. venido de Google Calendar) no.
+    const crearPaciente = usarPacienteLib && !editId
+    if (crearPaciente && !form.apellidoLib.trim()) {
+      setFormErr('Ingresá el apellido del paciente'); return
+    }
     if (!usarPacienteLib && !form.pacienteId) {
       setFormErr('Seleccioná un paciente'); return
     }
@@ -363,9 +373,22 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
     if (!form.consultorioId) { setFormErr('Seleccioná un consultorio'); return }
     setFormErr(null); setGuardando(true)
 
+    let pacienteNuevoId = null
+    if (crearPaciente) {
+      const resPac = await apiFetch('/pacientes', { method: 'POST', body: JSON.stringify({
+        nombre: form.nombreLib.trim(), apellido: form.apellidoLib.trim(), telefono: form.telefonoLib.trim() || null, obrasSociales: [],
+      }) })
+      if (!resPac) { setGuardando(false); return }
+      if (!resPac.ok) {
+        const err = await resPac.json().catch(() => null)
+        setFormErr(err?.error || 'No se pudo crear el paciente'); setGuardando(false); return
+      }
+      pacienteNuevoId = (await resPac.json()).id
+    }
+
     const body = {
-      pacienteId:          usarPacienteLib ? null : (form.pacienteId ? Number(form.pacienteId) : null),
-      nombrePacienteLibre: nombreLibCombinado,
+      pacienteId:          crearPaciente ? pacienteNuevoId : usarPacienteLib ? null : (form.pacienteId ? Number(form.pacienteId) : null),
+      nombrePacienteLibre: crearPaciente ? null : nombreLibCombinado,
       consultorioId:       form.consultorioId ? Number(form.consultorioId) : null,
       fechaHora:           form.fechaHora + ':00',
       duracionMinutos:     Number(form.duracionMinutos),
@@ -429,10 +452,17 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
   }
   async function handleCancelarDesdePopup() {
     if (!popupTurno) return
-    setCancelando(true)
     const t = popupTurno
+    cerrarPopup()
+    // Cancelar borra el turno: lo confirmamos antes (antes se borraba con un solo clic).
+    const d = new Date(t.fechaHora), p2 = n => String(n).padStart(2, '0')
+    const ok = await openConfirm(
+      `¿Cancelar el turno de ${nombrePaciente(t)} del ${p2(d.getDate())}/${p2(d.getMonth() + 1)} a las ${formatHora(t.fechaHora)}? Se borra de la agenda.`,
+      { confirmLabel: 'Sí, cancelar turno', cancelLabel: 'Volver' })
+    if (!ok) return
+    setCancelando(true)
     const res = await apiFetch(`/turnos/${t.id}`, { method: 'DELETE' })
-    if (res?.ok || res?.status === 204) { cerrarPopup(); cargarTurnos() }
+    if (res?.ok || res?.status === 204) cargarTurnos()
     setCancelando(false)
   }
 
@@ -979,6 +1009,8 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
           {/* ── Body ── */}
           <form onSubmit={handleGuardar} style={{ padding: '1.5rem 1.75rem', display: 'flex', flexDirection: 'column', gap: '1.1rem' }}>
 
+            {editId && turnoEditando && <BtnRecordarWhatsApp turno={turnoEditando} usuario={usuario} />}
+
             {/* Segmented toggle paciente */}
             <div style={{ display: 'flex', border: '1.5px solid #e0e0dc', borderRadius: 10, overflow: 'hidden' }}>
               {[{ val: false, label: 'Paciente registrado' }, { val: true, label: 'Nuevo paciente' }].map(({ val, label }, idx) => {
@@ -1034,7 +1066,9 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
             {usarPacienteLib && (
               <div style={{ background: '#fafafa', border: '1px solid #e8e8e4', borderRadius: 12, padding: '1.1rem', display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
                 <div style={{ fontFamily: T.font, fontSize: '0.78rem', color: '#6b6b6b' }}>
-                  ℹ Se creará un nuevo paciente al guardar. Podés completar sus datos después.
+                  {editId
+                    ? 'ℹ Este turno no está asociado a un paciente registrado.'
+                    : 'ℹ Se creará un nuevo paciente al guardar. Podés completar sus datos después.'}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                   <div>
@@ -1042,14 +1076,17 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
                     <Input value={form.nombreLib} onChange={e => setForm(f => ({ ...f, nombreLib: e.target.value }))} placeholder="Juan" />
                   </div>
                   <div>
-                    <label style={mLbl}>Apellido</label>
+                    <label style={mLbl}>Apellido {!editId && <span style={{ color: '#d97742' }}>*</span>}</label>
                     <Input value={form.apellidoLib} onChange={e => setForm(f => ({ ...f, apellidoLib: e.target.value }))} placeholder="López" />
                   </div>
                 </div>
-                <div>
-                  <label style={mLbl}>Teléfono / WhatsApp</label>
-                  <Input value={form.telefonoLib} onChange={e => setForm(f => ({ ...f, telefonoLib: e.target.value }))} placeholder="0351 704-4827" />
-                </div>
+                {!editId && (
+                  <div>
+                    <label style={mLbl}>Celular / WhatsApp</label>
+                    <Input value={form.telefonoLib} onChange={e => setForm(f => ({ ...f, telefonoLib: e.target.value }))} placeholder="0351 704-4827" />
+                    <AyudaTelefono valor={form.telefonoLib} />
+                  </div>
+                )}
               </div>
             )}
 
@@ -1187,20 +1224,25 @@ export function VistaTurnos({ apiFetch, fechaInicial }) {
             {t.consultorioNombre && <Row label="Lugar">{capitalizar(t.consultorioNombre)}</Row>}
             {t.motivo            && <Row label="Motivo">{t.motivo}</Row>}
           </div>
-          {/* actions */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', borderTop: '1px solid #f0f0ec', paddingTop: '0.75rem' }}>
-            {t.estado === 'PENDIENTE' && (
-              <button onClick={handleConfirmarDesdePopup} disabled={cancelando}
-                style={{ width: '100%', padding: '0.6rem 1rem', background: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0', borderRadius: 8, fontFamily: T.font, fontWeight: 700, fontSize: 13, cursor: cancelando ? 'default' : 'pointer', textAlign: 'left', opacity: cancelando ? 0.7 : 1 }}>
-                {cancelando ? 'Confirmando…' : '✓ Confirmar turno'}
-              </button>
-            )}
+          {/* acciones: lo principal arriba (confirmar, recordar); editar y cancelar abajo, chicos */}
+          {(t.estado === 'PENDIENTE' || puedeRecordar(t)) && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', borderTop: '1px solid #f0f0ec', paddingTop: '0.85rem' }}>
+              {t.estado === 'PENDIENTE' && (
+                <button onClick={handleConfirmarDesdePopup} disabled={cancelando}
+                  style={{ width: '100%', padding: '0.65rem 1rem', background: T.black, color: T.white, border: 'none', borderRadius: 8, fontFamily: T.font, fontWeight: 700, fontSize: 13, cursor: cancelando ? 'default' : 'pointer', opacity: cancelando ? 0.6 : 1 }}>
+                  {cancelando ? 'Confirmando…' : '✓ Confirmar turno'}
+                </button>
+              )}
+              <BtnRecordarWhatsApp turno={t} usuario={usuario} />
+            </div>
+          )}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #f0f0ec', paddingTop: '0.7rem' }}>
             <button onClick={() => { cerrarPopup(); abrirEditar(t); cargarFormDeps() }}
-              style={{ width: '100%', padding: '0.6rem 1rem', background: T.black, color: T.white, border: 'none', borderRadius: 8, fontFamily: T.font, fontWeight: 600, fontSize: 13, cursor: 'pointer', textAlign: 'left' }}>
+              style={{ background: 'none', border: 'none', padding: '4px 0', fontFamily: T.font, fontWeight: 600, fontSize: 13, color: T.black, cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 3 }}>
               Editar turno
             </button>
             <button onClick={handleCancelarDesdePopup} disabled={cancelando}
-              style={{ width: '100%', padding: '0.6rem 1rem', background: '#fff5f5', color: '#c0392b', border: '1px solid #fde0de', borderRadius: 8, fontFamily: T.font, fontWeight: 600, fontSize: 13, cursor: cancelando ? 'default' : 'pointer', textAlign: 'left', opacity: cancelando ? 0.7 : 1 }}>
+              style={{ background: 'none', border: 'none', padding: '4px 0', fontFamily: T.font, fontWeight: 600, fontSize: 13, color: '#c0392b', cursor: cancelando ? 'default' : 'pointer' }}>
               {cancelando ? 'Eliminando…' : t.estado === 'CANCELADO' ? 'Eliminar turno' : 'Cancelar turno'}
             </button>
           </div>

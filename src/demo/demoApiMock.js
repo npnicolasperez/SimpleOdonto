@@ -98,9 +98,11 @@ export async function demoApiFetch(path, opts = {}) {
     const pendiente = ingresosMes.filter(i => i.estado === 'PENDIENTE').reduce((s, i) => s + (Number(i.monto) || 0), 0)
     const cobrosPendientesCantidad = ingresosMes.filter(i => i.estado === 'PENDIENTE').length
     const hoyISO = new Date().toISOString().slice(0, 10)
-    const mananaISO = new Date(Date.now() + 86400e3).toISOString().slice(0, 10)
     const turnosPendientesHoy    = store.turnos.filter(t => (t.fechaHora || '').startsWith(hoyISO) && t.estado === 'PENDIENTE').length
-    const turnosPendientesManana = store.turnos.filter(t => (t.fechaHora || '').startsWith(mananaISO) && t.estado === 'PENDIENTE').length
+    // Igual que el back: de mañana a 7 días (fechas locales, fechaHora viene como 'AAAA-MM-DDTHH:mm:ss').
+    const diaLocal = n => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
+    const desde7 = diaLocal(1), hasta7 = diaLocal(8)
+    const turnosPendientesManana = store.turnos.filter(t => (t.fechaHora || '') >= desde7 && (t.fechaHora || '') < hasta7 && t.estado === 'PENDIENTE').length
     const proximoTurno = store.turnos
       .filter(t => new Date(t.fechaHora).getTime() >= Date.now())
       .sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora))[0]
@@ -131,6 +133,7 @@ export async function demoApiFetch(path, opts = {}) {
   if (method === 'GET' && pathname === '/turnos') {
     const desde = params.get('desde'), hasta = params.get('hasta')
     const list = store.turnos.filter(t => (!desde || t.fechaHora >= desde) && (!hasta || t.fechaHora < hasta))
+      .map(t => ({ ...t, pacienteTelefono: store.pacientes.find(p => p.id === t.pacienteId)?.telefono ?? null }))
     return jsonRes(list)
   }
   if (method === 'POST' && pathname === '/turnos') {

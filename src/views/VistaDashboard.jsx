@@ -1,8 +1,9 @@
 import { T } from '../lib/theme.js'
-import { capitalizar, fmtMonto } from '../lib/format.js'
+import { capitalizar, fmtMonto, nombrePaciente } from '../lib/format.js'
 import { useIsMobile } from '../lib/hooks.js'
 import { useEffect, useRef, useState } from 'react'
 import { Btn } from '../components/ui.jsx'
+import { BtnRecordarWhatsApp } from '../components/whatsapp.jsx'
 export function DashRow({ label, value, alert, muted }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 0', borderBottom: `1px solid ${T.gray1}` }}>
@@ -94,8 +95,20 @@ export function DashBarChart({ datos, isMobile, titulo = 'Ingresos últimos 12 m
 /** sinFinanzas: plan Inicial — no se muestra plata (ingresos del mes ni cobros pendientes). */
 export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInicial, sinFinanzas = false }) {
   const isMobile     = useIsMobile()
+
+  function irATurnosManana() {
+    const manana = new Date(); manana.setDate(manana.getDate() + 1); manana.setHours(0, 0, 0, 0)
+    setTurnosFechaInicial?.(manana)
+    setVista?.('turnos')
+  }
+  // "Jue 24/12 10:30"
+  const diaHoraCorto = iso => {
+    const d = new Date(iso), p2 = n => String(n).padStart(2, '0')
+    return `${['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][d.getDay()]} ${p2(d.getDate())}/${p2(d.getMonth() + 1)} ${p2(d.getHours())}:${p2(d.getMinutes())}`
+  }
   const [dash,        setDash]        = useState(null)
   const [turnosHoy,   setTurnosHoy]   = useState([])
+  const [pendientes7, setPendientes7] = useState([]) // sin confirmar, de mañana a 7 días: para recordar por WhatsApp
   const [cargando,    setCargando]    = useState(true)  // carga inicial: oculta widgets
   const [cargandoMes, setCargandoMes] = useState(false) // cambio de mes: solo afecta métricas
   const cargadoRef = useRef(false)
@@ -115,6 +128,13 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
       if (resHoy?.ok) {
         const data = await resHoy.json()
         setTurnosHoy(data.sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora)))
+      }
+    })
+    const en8 = new Date(hoy); en8.setDate(en8.getDate() + 8)
+    apiFetch(`/turnos?desde=${encodeURIComponent(fmt(manana))}&hasta=${encodeURIComponent(fmt(en8))}`).then(async (res) => {
+      if (res?.ok) {
+        const data = await res.json()
+        setPendientes7(data.filter(t => t.estado === 'PENDIENTE').sort((a, b) => new Date(a.fechaHora) - new Date(b.fechaHora)))
       }
     })
   }, [apiFetch])
@@ -217,9 +237,25 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
                 else if (t.tipoPago === 'PARTICULAR') partes.push('Particular')
                 if (t.consultorioNombre) partes.push(capitalizar(t.consultorioNombre))
                 const descripcion = partes.join(' · ')
-                const estado = t.estado === 'CONFIRMADO' ? 'CONFIRMADO' : 'SIN CONFIRMAR'
-                const estadoColor = t.estado === 'CONFIRMADO' ? '#4ade80' : '#fb923c'
-                const estadoBg = t.estado === 'CONFIRMADO' ? 'rgba(74,222,128,0.12)' : 'rgba(251,146,60,0.14)'
+                // Mismas palabras que en Turnos. "Próximo" no es un estado: se marca aparte, arriba del nombre.
+                const confirmado = t.estado === 'CONFIRMADO'
+                const estado = confirmado ? 'CONFIRMADO' : 'PENDIENTE'
+                const estadoColor = esProximo ? (confirmado ? '#1a5c38' : '#6b5c0a') : (confirmado ? '#4ade80' : '#facc15')
+                const estadoBg = esProximo ? (confirmado ? '#d4f0e0' : '#fdf8d0') : (confirmado ? 'rgba(74,222,128,0.12)' : 'rgba(250,204,21,0.14)')
+                const estadoBorde = esProximo ? (confirmado ? '#7dd8a0' : '#d4c45a') : `${estadoColor}30`
+                // En celular va debajo del nombre, para dejarle lugar al nombre y al botón de WhatsApp.
+                const etiqueta = (
+                  <span style={{
+                    fontFamily: T.mono, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
+                    background: estadoBg,
+                    color: estadoColor,
+                    border: `1px solid ${estadoBorde}`,
+                    padding: isMobile ? '3px 10px' : '5px 12px', borderRadius: 100, whiteSpace: 'nowrap', flexShrink: 0,
+                    display: 'inline-block', marginTop: isMobile ? 8 : 0,
+                  }}>
+                    {estado}
+                  </span>
+                )
                 return (
                   <div key={t.id} onClick={() => setVista?.('turnos')}
                     style={{
@@ -233,6 +269,9 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
                       {fmtHora(t.fechaHora)}
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
+                      {esProximo && (
+                        <div style={{ fontFamily: T.mono, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: T.gray3, marginBottom: 3 }}>Próximo turno</div>
+                      )}
                       <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: esProximo ? T.black : T.white, letterSpacing: '-0.01em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {nombre}
                       </div>
@@ -241,16 +280,10 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
                           {descripcion}
                         </div>
                       )}
+                      {isMobile && etiqueta}
                     </div>
-                    <span style={{
-                      fontFamily: T.mono, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase',
-                      background: esProximo ? T.black : estadoBg,
-                      color: esProximo ? T.white : estadoColor,
-                      border: esProximo ? 'none' : `1px solid ${estadoColor}30`,
-                      padding: '5px 12px', borderRadius: 100, whiteSpace: 'nowrap', flexShrink: 0,
-                    }}>
-                      {esProximo ? 'PRÓXIMO' : estado}
-                    </span>
+                    {!isMobile && etiqueta}
+                    <BtnRecordarWhatsApp turno={t} usuario={usuario} compacto />
                   </div>
                 )
               })}
@@ -262,27 +295,41 @@ export function VistaDashboard({ apiFetch, usuario, setVista, setTurnosFechaInic
         {!cargando && dash != null && (dash.turnosPendientesManana > 0 || (!sinFinanzas && dash.cobrosPendientesCantidad > 0)) && (
           <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(2, minmax(0, 1fr))', gap: 20 }}>
             {dash.turnosPendientesManana > 0 && (
-              <button onClick={() => {
-                const manana = new Date(); manana.setDate(manana.getDate() + 1); manana.setHours(0,0,0,0)
-                setTurnosFechaInicial?.(manana)
-                setVista?.('turnos')
-              }} style={{ all: 'unset', cursor: 'pointer', background: T.white, border: `1px solid ${T.gray1}`, borderLeft: '4px solid #d97742', borderRadius: 16, padding: '22px 24px', display: 'flex', alignItems: 'center', gap: 20 }}>
-                <span style={{ fontFamily: T.font, fontSize: 42, fontWeight: 800, color: T.black, letterSpacing: '-0.04em', lineHeight: 1, minWidth: 44, textAlign: 'center' }}>
-                  {dash.turnosPendientesManana}
-                </span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
-                    {dash.turnosPendientesManana === 1 ? 'Turno sin confirmar' : 'Turnos sin confirmar'}
+              <div style={{ background: T.white, border: `1px solid ${T.gray1}`, borderLeft: '4px solid #d97742', borderRadius: 16, padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+                <button onClick={irATurnosManana} style={{ all: 'unset', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 18 }}>
+                  <span style={{ fontFamily: T.font, fontSize: 42, fontWeight: 800, color: T.black, letterSpacing: '-0.04em', lineHeight: 1, minWidth: 44, textAlign: 'center' }}>
+                    {dash.turnosPendientesManana}
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: T.font, fontSize: 15, fontWeight: 700, color: T.black, letterSpacing: '-0.01em' }}>
+                      {dash.turnosPendientesManana === 1 ? 'Turno pendiente' : 'Turnos pendientes'}
+                    </div>
+                    <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 3 }}>
+                      Todavía sin confirmar: enviá un recordatorio a tu paciente
+                    </div>
+                    <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginTop: 6 }}>
+                      Próximos 7 días · independiente del mes
+                    </div>
                   </div>
-                  <div style={{ fontFamily: T.font, fontSize: 12, color: T.gray4, marginTop: 3 }}>
-                    Enviá un recordatorio a tu paciente
+                  <span style={{ fontSize: 18, color: T.gray3 }}>→</span>
+                </button>
+                {pendientes7.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column', borderTop: `1px solid ${T.gray7}` }}>
+                    {pendientes7.slice(0, 5).map(t => (
+                      <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${T.gray7}` }}>
+                        <span style={{ fontFamily: T.mono, fontSize: 12, color: T.gray3, whiteSpace: 'nowrap', minWidth: 92 }}>{diaHoraCorto(t.fechaHora)}</span>
+                        <span style={{ flex: 1, minWidth: 0, fontFamily: T.font, fontSize: 14, fontWeight: 600, color: T.black, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{nombrePaciente(t)}</span>
+                        <BtnRecordarWhatsApp turno={t} usuario={usuario} compacto />
+                      </div>
+                    ))}
+                    {pendientes7.length > 5 && (
+                      <button onClick={irATurnosManana} style={{ all: 'unset', cursor: 'pointer', fontFamily: T.font, fontSize: 13, color: T.gray4, paddingTop: 10 }}>
+                        y {pendientes7.length - 5} más →
+                      </button>
+                    )}
                   </div>
-                  <div style={{ fontFamily: T.mono, fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: T.gray3, marginTop: 6 }}>
-                    Próximos 7 días · independiente del mes
-                  </div>
-                </div>
-                <span style={{ fontSize: 18, color: T.gray3 }}>→</span>
-              </button>
+                )}
+              </div>
             )}
             {!sinFinanzas && dash.cobrosPendientesCantidad > 0 && (
               <button onClick={() => setVista?.('finanzas')}
